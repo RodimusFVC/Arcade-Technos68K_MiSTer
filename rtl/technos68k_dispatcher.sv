@@ -209,8 +209,7 @@ logic  [7:0] tk_r, tk_g, tk_b;
 
 /////////////////////////////  Clock enables  /////////////////////////////
 
-//   from 49 MHz (ws: 48): 68000 phases 20 / 24 / 28 MHz (ws dd bo / wf / sf); FM + Z80 315 / 88 MHz (ws +23 ppm);
-//   ADPCM 1.056 MHz (33 ppm, ws exact), sf 1.6869 MHz (9 ppm)
+//   68000 phases 20 / 24 / 28 MHz (ws dd bo / wf / sf), FM + Z80 3.579545 MHz, ADPCM 1.056 MHz (sf 1.6869 MHz)
 logic [1:0] cen_cpu, cen_fm_w, cen_oki_w;
 logic [9:0] cpu_n, cpu_m, fm_n, fm_m, oki_n, oki_m;
 

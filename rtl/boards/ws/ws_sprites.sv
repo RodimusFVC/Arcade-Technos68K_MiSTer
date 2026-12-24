@@ -1,9 +1,6 @@
 //============================================================================
-//  ws_sprites - 16x16 and 16x32 sprites of WWF Superstars, graphics in DDR3, two line buffers
+//  ws_sprites - sprites of WWF Superstars, graphics in DDR3
 //  Copyright (C) 2026 Rodimus
-//
-//  start = first clock of a line: the whole list is searched for line `line`, hits are drawn into buffer `wbank`, later
-//  entries on top. The display side reads and clears the other buffer.
 //============================================================================
 module ws_sprites
 (
@@ -26,17 +23,16 @@ module ws_sprites
     input  logic        rr_rdy,
     input  logic [63:0] rr_q,
 
-    output logic  [8:0] la,             // sprite list, 102 entries of 5 words (low bytes)
+    output logic  [8:0] la,
     input  logic  [7:0] lq,
-    output logic  [8:0] wa,             // line buffer write
+    output logic  [8:0] wa,
     output logic  [7:0] wd,
     output logic        wwe,
-    output logic  [8:0] da,             // line buffer read / clear
+    output logic  [8:0] da,
     output logic        dwe,
     input  logic  [7:0] dq
 );
 
-// ------------------------------------------------------------------ list search
 typedef enum logic [3:0] { S_IDLE, S_A, S_Y, S_W, S_ATTR, S_YQ, S_HI, S_LO, S_X, S_P0, S_NEXT } sc_t;
 sc_t        sc;
 logic  [8:0] ent;
@@ -52,7 +48,6 @@ wire         in_hi = dbly && dy[8:4] == 5'h1F;
 wire         flipy = hi[6];
 wire  [13:0] pcode = {hi[5:0], lo[7:1], dbly ? in_lo ^ flipy : lo[0]};
 
-// pieces: {code, line in tile, x, flip, colour}
 localparam int PW = 14 + 4 + 9 + 1 + 4;
 (* ramstyle = "logic" *) logic [PW-1:0] pf [0:7];
 logic  [2:0] pw, pr;
@@ -60,7 +55,6 @@ logic  [3:0] pn;
 wire         pfull = pn[3];
 logic        ppush, ppop;
 wire  [PW-1:0] pin = {pcode, dy[3:0] ^ {4{flipy}}, sx, hi[7], attr[7:4]};
-// a piece equal to the last one drawn on this line changes nothing
 logic [PW-1:0] plast;
 logic          plast_v;
 assign ppush = sc == S_P0 && !pfull && !(plast_v && plast == pin);
@@ -98,7 +92,6 @@ always_ff @(posedge clk) begin
     if (reset) sc <= S_IDLE;
 end
 
-// ------------------------------------------------------------------ graphics rows, 4 pixels each
 wire [PW-1:0] ph = pf[pr];
 wire  [13:0] h_code = ph[31:18];
 wire   [3:0] h_fy   = ph[17:14];
@@ -109,13 +102,12 @@ logic        waitg;
 wire   [8:0] cx     = h_x + {5'd0, h_fx ? ~col : col, 2'b00};
 wire   [8:0] cx3    = cx + 9'd3;
 wire         off    = cx[8] && cx3[8];
-// {live, x, flip, line, colour} per read in flight; results wait for the writer
 logic [16:0] mf [0:3];
 logic  [1:0] mw, mr;
 (* ramstyle = "logic" *) logic [15:0] rf_d [0:3];
 (* ramstyle = "logic" *) logic [13:0] rf_m [0:3];
 logic  [1:0] rw, rr;
-logic  [2:0] rn, credit;                // results waiting; reads and results together
+logic  [2:0] rn, credit;
 logic        live;
 wire         ask    = pn != 4'd0 && !waitg && !rr_req && (off || credit != 3'd4);
 wire  [16:0] mh     = mf[mr];
@@ -181,7 +173,6 @@ always_ff @(posedge clk) begin
         rw   <= '0;
         rr   <= '0;
         for (int i = 0; i < 4; i = i + 1) mf[i][16] <= 1'b0;
-        // reads still in flight come back dead
         credit <= credit - rn - 3'(rr_rdy) + 3'(ask && !off);
     end
     if (reset) begin
@@ -191,7 +182,6 @@ always_ff @(posedge clk) begin
 end
 assign live = !start;
 
-// ------------------------------------------------------------------ display: read, then clear
 logic dv1;
 assign da  = {~wbank, dx};
 assign dwe = dv1;

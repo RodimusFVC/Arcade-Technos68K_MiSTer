@@ -1,13 +1,9 @@
 //============================================================================
-//  tk_tiles - the tile layers of the TJ-002 / TJ-004 boards: two 16x16 layers and an 8x8 text layer, graphics in DDR3
+//  tk_tiles - two 16x16 tile layers and an 8x8 text layer of the TJ-002 / TJ-004 boards, graphics in DDR3
 //  Copyright (C) 2026 Rodimus
 //
-//  start = first clock of a line: line `line` is drawn into line buffer `bank`, lower layer, upper layer, text.
-//  The loader walks the tiles in that order, compares each one's cache tag, loads what is missing and queues the tile for
-//  the drawer; a second pass loads the band that follows. A graphics row (8 bytes) holds 4 lines of 8 pixels in 2 planes, or
-//  8 lines of 2 text pixels, so each band serves 4 (text: 8) lines.
-//  Caches: c_a[13:12] = 0 layer A, 1 layer B, 2 text (4K each: band, column, row, byte; row 6 = tag); 3 = text tags.
-//  Line buffer word: {text, hides sprites, palette index}.
+//  Cache address [13:12]: 0 layer A, 1 layer B, 2 text (band, column, row, byte; row 6 = tag), 3 text tags
+//  Line buffer word: {text, hides sprites, palette index}
 //============================================================================
 module tk_tiles
 (
@@ -31,11 +27,11 @@ module tk_tiles
     output logic [11:0] txt_a,
     input  logic  [7:0] txt_q,
 
-    output logic [13:0] ca_a,           // loader port
+    output logic [13:0] ca_a,
     output logic  [7:0] ca_d,
     output logic        ca_we,
     input  logic  [7:0] ca_q,
-    output logic [13:0] cb_a,           // drawer port
+    output logic [13:0] cb_a,
     input  logic  [7:0] cb_q,
 
     output logic  [9:0] lw_a,
@@ -45,16 +41,14 @@ module tk_tiles
 
 localparam logic [1:0] LA = 2'd0, LB = 2'd1, LT = 2'd2;
 
-// ------------------------------------------------------------------ loader
 typedef enum logic [2:0] { L_IDLE, L_READ, L_WAIT, L_CMP, L_LOAD, L_TAG, L_PUSH } ls_t;
 ls_t        ls;
 typedef enum logic [1:0] { D_IDLE, D_READ, D_WAIT, D_DRAW } ds_t;
-ds_t        ds;                         // drawer
+ds_t        ds;
 logic       pre;
 logic [1:0] step, n;
 logic [5:0] slot;
 logic [1:0] lay;
-wire  [1:0] lay_s = step == 2'd2 ? LT : (step[0] ^ v.bot_a) ? LA : LB;
 wire        t     = lay == LT;
 wire  [8:0] sx    = lay == LA ? v.sxa : v.sxb;
 wire  [8:0] sy    = t ? 9'd0 : lay == LA ? v.sya : v.syb;
@@ -78,8 +72,8 @@ wire  [23:0] want = {8'h5A, t ? 2'd0 : fy[3:2], code};
 assign map_a = lay == LA ? {2'b00, my[8:4], col[4:0], n[0]} : {3'b100, my[8:4], col[4:0]};
 assign txt_a = {my[7:3], col, n[0]};
 
-logic  [2:0] asked, done;               // rows of the tile being loaded
-logic  [2:0] have;                      // rows received, not yet written
+logic  [2:0] asked, done;
+logic  [2:0] have;
 (* ramstyle = "logic" *) logic [63:0] rb [0:3];
 logic  [1:0] rbw, rbr;
 logic  [2:0] wb;
@@ -106,12 +100,11 @@ always_comb begin
     end
 end
 
-logic [1:0] n1, n2;
-logic       rd1, rd2;
+logic [1:0] n1;
+logic       rd1;
 wire        last_slot = slot == (t ? 6'd39 : 6'd20);
 wire        last_step = step == (v.text ? 2'd2 : 2'd1);
 
-// ------------------------------------------------------------------ queue to the drawer
 localparam int QW = 2 + 6 + 6 + 1 + 1 + 3 + 5 + 1;
 (* ramstyle = "logic" *) logic [QW-1:0] q [0:7];
 logic  [2:0] qw, qr;
@@ -124,9 +117,7 @@ always_ff @(posedge clk) begin
     rr_req <= 1'b0;
     late   <= 1'b0;
     n1     <= n;
-    n2     <= n1;
     rd1    <= ls == L_READ;
-    rd2    <= rd1;
     outst  <= outst + 4'(rr_req) - 4'(rr_rdy);
     if (rr_rdy && kill != 4'd0) kill <= kill - 4'd1;
     if (rr_gnt) waitg <= 1'b0;
@@ -221,7 +212,6 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ drawer
 logic  [3:0] k, k1, cnt;
 logic        kv1;
 logic [95:0] px;
@@ -235,7 +225,6 @@ assign {h_lay, h_slot, h_col, h_band, h_fx, h_ln, h_pal, h_up} = h;
 wire         ht    = h_lay == LT;
 wire         six   = v.sf && !ht;
 wire   [3:0] klast = ht ? 4'd3 : six ? 4'd11 : 4'd7;
-// byte k of a tile line: {plane pair, half, byte}
 assign cb_a = ht ? {2'd2, h_band, h_col, k[1:0], h_ln} : {h_lay, h_band, h_col[4:0], k[3:1], h_ln[1:0], k[0]};
 
 wire   [3:0] pn  = h_fx ? ~cnt : cnt;

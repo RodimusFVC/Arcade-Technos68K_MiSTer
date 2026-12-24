@@ -2,10 +2,7 @@
 //  tk_sprites - 16 x 16-128 sprites of the TJ-002 / TJ-004 boards, graphics in DDR3
 //  Copyright (C) 2026 Rodimus
 //
-//  start = first clock of a line: the whole list is searched for line `line`; hits are drawn into line buffer `bank`,
-//  later entries on top. Entry = 8 bytes (the low bytes of 8 words).
-//  A graphics row (8 bytes) holds 2 lines of 8 pixels in 4 planes; Shadow Force's fifth plane is stored apart, 8 lines per row.
-//  Line buffer word: {opaque, behind the upper layer, 2'b00, index}.
+//  Line buffer word: {opaque, behind the upper layer, 2'b00, index}
 //============================================================================
 module tk_sprites
 (
@@ -33,7 +30,6 @@ module tk_sprites
     input  logic        lw_busy
 );
 
-// ------------------------------------------------------------------ list search
 typedef enum logic [3:0] { S_IDLE, S_A0, S_A1, S_D0, S_HIT, S_R3, S_R4, S_R5, S_PUT } sc_t;
 sc_t        sc;
 logic [8:0] ent;
@@ -95,7 +91,6 @@ always_ff @(posedge clk) begin
     if (reset) sc <= S_IDLE;
 end
 
-// ------------------------------------------------------------------ graphics rows: per 8 pixels one row, Shadow Force two
 wire [PW-1:0] ph = pf[pr];
 wire  [15:0] h_code;
 wire   [3:0] h_fy;
@@ -103,16 +98,15 @@ wire   [8:0] h_x;
 wire         h_fx, h_pri;
 wire   [5:0] h_pal;
 assign {h_code, h_fy, h_x, h_fx, h_pal, h_pri} = ph;
-logic        half, p5;                  // the row being asked for
+logic        half, p5;
 logic        waitg;
 logic  [3:0] outst, kill;
 wire   [8:0] gx   = h_x + {5'd0, half ^ h_fx, 3'b000};
 wire         off  = gx >= 9'd320 && gx <= 9'd504;
 wire         more = v.sf && !p5 && !off;
-// groups of 8 pixels in flight: meta at request, planes at arrival
-(* ramstyle = "logic" *) logic [19:0] mf [0:3];                  // {fx, line bits 2:0, x, colour, pri}
+(* ramstyle = "logic" *) logic [19:0] mf [0:3];
 logic  [1:0] mw, mr, rw, rr;
-logic  [2:0] cred, rn;                  // groups asked for and not drawn; groups complete
+logic  [2:0] cred, rn;
 (* ramstyle = "logic" *) logic [39:0] rf_d [0:3];
 logic [31:0] lanes;
 logic        got4;

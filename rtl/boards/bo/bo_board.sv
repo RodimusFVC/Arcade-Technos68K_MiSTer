@@ -2,12 +2,10 @@
 //  bo_board - Block Out and Agress (TA-0029)
 //  Copyright (C) 2026 Rodimus
 //
-//  Based on MAME blockout.cpp (Bryan McPhail)
+//  Based on MAME technos/blockout.cpp (copyright-holders: Nicola Salmoria)
 //
-//  7 MHz dots, 448 x 272, picture 320 x 240 (lines 10-249). Two 512 x 256 x 8 bitmaps in DDR3 at 1400000 (front) and 1420000
-//  (back, seen where front = 0), a 1-bit overlay on top. Line `scan` is fetched into one line buffer while line scan - 1 is
-//  shown. RAM pool: 0-3 work RAM (1D4000, then 1F4000), 4 5 overlay (low bytes), 6 7 palette, 11 sound, 12 13 line buffers.
-//  208000-21FFFF and the overlay's high bytes: written, never read back; no RAM.
+//  RAM pool: 0-3 work RAM (1D4000, then 1F4000), 4 5 overlay, 6 7 palette, 11 sound, 12 13 line buffers
+//  DDR3 1400000 front bitmap, 1420000 back bitmap
 //============================================================================
 
 module bo_board
@@ -77,7 +75,6 @@ module bo_board
 
 wire run = !pause;
 
-// ------------------------------------------------------------------ main CPU
 wire [23:0] a    = m68k_0_o.a[23:0];
 wire [15:0] dout = m68k_0_o.d[15:0];
 wire        as   = !m68k_0_o.as_n;
@@ -87,23 +84,21 @@ wire        wr_h = mem && !m68k_0_o.rw && !m68k_0_o.uds_n;
 wire        wr_l = mem && !m68k_0_o.rw && !m68k_0_o.lds_n;
 wire        wr   = wr_h || wr_l;
 
-
 wire cs_rom = a[23:18] == 6'd0;
 wire cs_inp = a[23:4]  == 20'h10000;
 wire cs_reg = a[23:4]  == 20'h10001;
-wire cs_vid = a[23:18] == 6'b000110;                                     // 180000
-wire cs_w1  = a[23:16] == 8'h1D && a[15:14] != 2'd0;                     // 1D4000
-wire cs_w2  = a[23:16] == 8'h1F && a[15:14] != 2'd0;                     // 1F4000
-wire cs_ovl = a[23:15] == 9'h040;                                        // 200000
-wire cs_pal = a[23:11] == 13'h0500 && a[10] != a[9];                     // 280200-2805FF
-wire cs_col = a[23:1]  == 23'h140001;                                    // 280002
+wire cs_vid = a[23:18] == 6'b000110;
+wire cs_w1  = a[23:16] == 8'h1D && a[15:14] != 2'd0;
+wire cs_w2  = a[23:16] == 8'h1F && a[15:14] != 2'd0;
+wire cs_ovl = a[23:15] == 9'h040;
+wire cs_pal = a[23:11] == 13'h0500 && a[10] != a[9];
+wire cs_col = a[23:1]  == 23'h140001;
 wire        cs_wrk = cs_w1 || cs_w2;
 wire  [1:0] wpg    = a[15:14] - 2'd1;
 wire [15:0] wa     = {1'b0, wpg, a[13:1]} + (cs_w2 ? 16'h6000 : 16'h0000);
 
-// ------------------------------------------------------------------ raster
 logic [3:0] pph;
-logic [8:0] hc, scan, dl;                            // dl = line shown
+logic [8:0] hc, scan, dl;
 logic       bank, start;
 wire        dot       = pph == 4'd6;
 wire        line_tick = dot && hc == 9'd447;
@@ -127,11 +122,10 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ registers
 logic        irq5, irq6, cmd_wr;
 logic  [7:0] cmd;
 logic [11:0] colour;
-logic        ovl_split;                              // 100017 bit 0 = 0: reads of the overlay's second half return the first (Agress tests this)
+logic        ovl_split;                              // 100017 bit 0 = 0: the overlay's second half reads as the first (Agress checks this)
 always_ff @(posedge clk) begin
     cmd_wr <= 1'b0;
     if (start && run) begin
@@ -158,7 +152,6 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ bitmap accesses of the CPU
 logic        v_ack, v_wait;
 logic [15:0] v_q;
 wire         v_wr = cs_vid && wr;
@@ -225,9 +218,8 @@ assign m68k_0_i.br_n    = 1'b1;
 assign m68k_0_i.bgack_n = 1'b1;
 assign m68k_0_i.mode    = 1'b0;
 
-// ------------------------------------------------------------------ line fetch: 40 rows of each bitmap
-wire  [7:0] fy = crt_flip ? 8'd3 - scan[7:0] : scan[7:0];                // 249 + 10 - line
-logic [6:0] ask, got;                                                    // bit 0 = bitmap, 6:1 = row
+wire  [7:0] fy = crt_flip ? 8'd3 - scan[7:0] : scan[7:0];
+logic [6:0] ask, got;
 logic       waitg;
 logic [3:0] outst, kill;
 logic [2:0] wb;
@@ -274,7 +266,6 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ picture
 function automatic logic [7:0] dac(input logic [3:0] n);
     dac = (n[0] ? 8'h0E : 8'd0) + (n[1] ? 8'h1F : 8'd0) + (n[2] ? 8'h43 : 8'd0) + (n[3] ? 8'h8F : 8'd0);
 endfunction
@@ -307,7 +298,6 @@ always_ff @(posedge clk) if (pph == 4'd5) begin
     if (hc == hs_at) video_vs <= dl >= vs_at && dl < vs_at + 9'd3;
 end
 
-// ------------------------------------------------------------------ sound
 logic [12:0] snd_a;
 logic  [7:0] snd_d;
 logic        snd_we;
@@ -322,7 +312,6 @@ tk_sound snd
     .audio_l(audio_l), .audio_r(audio_r)
 );
 
-// ------------------------------------------------------------------ RAM pool
 always_comb begin
     pr_i = '0;
     pr_i[0].a_addr = {1'b0, wa[14:0]};

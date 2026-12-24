@@ -1,10 +1,8 @@
 //============================================================================
-//  prg_cache.sv - 68000 program read port on the DDR3 image, through one ddr_row_cache
+//  prg_cache - 68000 program from DDR3 through a row cache (even bytes at 000000, odd bytes at 080000)
 //  Copyright (C) 2026 Rodimus
 //
-//  The program is two byte planes in the index-0 image: even bytes at 000000, odd bytes at 080000 (512K each).
-//  Hold rd and a until ok; q is latched and stays valid until rd falls or a changes. The two rows of the word being
-//  read are fetched first, then the sweep loads the next row of each plane.
+//  Hold rd and a until ok; q stays valid until rd falls or a changes
 //============================================================================
 
 module prg_cache #(
@@ -36,12 +34,11 @@ logic        rd_p, sel, sel_q, tgl, have_e, have_o;
 logic  [7:0] rd_q;
 logic        rd_hit;
 logic  [1:0] sw_row;
-wire         same    = rd && rd_p && a == a_q;       // the lookup made in the previous clock was for this word
+wire         same    = rd && rd_p && a == a_q;
 wire  [15:0] nxt_row = a_q[19:4] + {15'd0, sw_row[1]};
 wire  [24:0] rd_ix   = {5'd0, sel, a};
 wire  [24:0] sw_ix   = {5'd0, sw_row[0], nxt_row, 3'd0};
 
-// even and odd byte are looked up in turns, one per clock, until each has hit
 assign sel = !same ? 1'b0 : have_e ? 1'b1 : have_o ? 1'b0 : tgl;
 assign ok  = have_e && have_o && same;
 

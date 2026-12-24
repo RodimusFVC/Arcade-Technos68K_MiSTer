@@ -198,8 +198,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.ps2_key(ps2_key)
 );
 
-// Core clock (pll_switch, values from tools/pllcalc.py): 49 MHz = 7 x the 7 MHz dots, WWF Superstars 48 MHz = 8 x 6 MHz.
-// Reprogrammed after an MRA load; the game is held in reset while the PLL relocks.
+// Core clock: 49 MHz (7 MHz dots), WWF Superstars 48 MHz (6 MHz dots)
 wire        pll_hold;
 wire [63:0] reconfig_to_pll, reconfig_from_pll;
 wire        cfg_waitrequest, cfg_write;

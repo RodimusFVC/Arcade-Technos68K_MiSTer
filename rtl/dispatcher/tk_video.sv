@@ -1,9 +1,8 @@
 //============================================================================
-//  tk_video - raster and picture of Double Dragon 3, The Combatribes, WWF WrestleFest and Shadow Force
+//  tk_video - picture of Double Dragon 3, The Combatribes, WWF WrestleFest and Shadow Force
 //  Copyright (C) 2026 Rodimus
 //
-//  28 MHz board crystal: 7 MHz dots, 448 x 272, picture 320 x 240 (lines 08-F7). Line `scan` is drawn into one line buffer
-//  while line scan - 1 is shown from the other, so a register written during line n acts from line n + 1.
+//  Line scan is drawn while line scan - 1 is shown
 //============================================================================
 module tk_video
 (
@@ -24,17 +23,17 @@ module tk_video
     input  logic [15:0] map_q,
     output logic [11:0] txt_a,
     input  logic  [7:0] txt_q,
-    output logic [11:0] src_a,          // sprite list, low bytes
+    output logic [11:0] src_a,
     input  logic  [7:0] src_q,
-    output logic [11:0] buf_wa, buf_ra, // its buffer
+    output logic [11:0] buf_wa, buf_ra,
     output logic  [7:0] buf_d,
     output logic        buf_we,
     input  logic  [7:0] buf_q,
-    output logic [13:0] ca_a, cb_a,     // tile cache
+    output logic [13:0] ca_a, cb_a,
     output logic  [7:0] ca_d,
     output logic        ca_we,
     input  logic  [7:0] ca_q, cb_q,
-    output logic [10:0] lw_a, lr_a,     // line buffers
+    output logic [10:0] lw_a, lr_a,
     output logic [15:0] lw_d,
     output logic        lw_we, lr_we,
     input  logic [15:0] lr_q,
@@ -46,9 +45,8 @@ module tk_video
     output logic  [1:0] late
 );
 
-// ------------------------------------------------------------------ raster
 logic [3:0] pph;
-logic [8:0] hc, scan, dl;               // dl = line shown
+logic [8:0] hc, scan, dl;
 logic       start, start_q, bank;
 wire        dot       = pph == 4'd6;
 wire        line_tick = dot && hc == 9'd447;
@@ -56,7 +54,7 @@ assign ce_pix = dot;
 assign o.scan       = scan;
 assign o.line_start = start;
 
-tk_pkg::vid_i_t vl;                     // registers as they are at the start of the line
+tk_pkg::vid_i_t vl;
 always_ff @(posedge clk) begin
     start   <= line_tick;
     start_q <= start;
@@ -81,7 +79,6 @@ always_ff @(posedge clk) begin
 end
 wire [7:0] line = scan[7:0] ^ {8{vl.flip}};
 
-// ------------------------------------------------------------------ sprite list copy
 logic [12:0] cp;
 logic        cp_v;
 logic [11:0] cp_a;
@@ -100,7 +97,6 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ layers and sprites
 logic  [9:0] tw_a, sw_a;
 logic [15:0] tw_d, sw_d;
 logic        tw_we, sw_we;
@@ -123,7 +119,6 @@ assign lw_a  = tw_we ? {1'b0, tw_a} : {1'b1, sw_a};
 assign lw_d  = tw_we ? tw_d : sw_d;
 assign lw_we = tw_we || sw_we;
 
-// ------------------------------------------------------------------ display
 wire  [8:0] dx = vl.flip ? 9'd319 - hc : hc;
 logic [15:0] tl, sl;
 logic  [7:0] cr, cg, cb;

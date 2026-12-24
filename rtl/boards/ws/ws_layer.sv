@@ -1,31 +1,27 @@
 //============================================================================
-//  ws_layer - one tile layer (8x8 text or 16x16 background) of WWF Superstars, graphics in DDR3
+//  ws_layer - 8x8 text or 16x16 background layer of WWF Superstars, graphics in DDR3
 //  Copyright (C) 2026 Rodimus
 //
-//  Works on port B of 8K of RAM pool (the CPU owns port A of the tile RAM):
-//    0000-07FF tile RAM   0800-0FFF graphics cache   1000-107F cache tags   1400-15FF two line buffers
-//  start = first clock of a line: draws map line `line` into buffer `wbank` while the other buffer is shown. An 8-byte
-//  graphics row holds one tile column strip for 8 (text) or 4 (background) lines; the cache keeps two such bands per
-//  tile column, checked by tag, and the spare time of each line loads the band after the next.
+//  0000-07FF tile RAM   0800-0FFF graphics cache   1000-107F cache tags   1400-15FF two line buffers
 //============================================================================
 module ws_layer
 (
     input  logic        clk,
     input  logic        reset,
     input  logic        en,
-    input  logic        text,           // 1 = 8x8 text, 0 = 16x16 background
+    input  logic        text,
     input  logic [24:0] base,
 
     input  logic        start,
-    input  logic        up,             // the next lines go down in number (flip)
+    input  logic        up,
     input  logic  [7:0] line,
     input  logic  [8:0] sx, sy,
     input  logic        wbank,
-    input  logic        dslot,          // this clock's port access belongs to the display
+    input  logic        dslot,
     input  logic  [7:0] dx,
     output logic  [7:0] dpix,
 
-    output logic        late,           // the previous line was not finished at start
+    output logic        late,
 
     output logic        rr_req,
     output logic [24:0] rr_addr,
@@ -42,10 +38,10 @@ module ws_layer
 typedef enum logic [2:0] { IDLE, LOOK, LOOKW, CMP, MISS, READ, READW, DRAW } st_t;
 st_t st;
 
-logic        pre;                       // prefetch pass
+logic        pre;
 logic  [5:0] slot;
 logic  [2:0] n;
-logic  [3:0] left;                      // tiles the prefetch pass may still load on this line
+logic  [3:0] left;
 logic  [8:0] my;
 logic  [7:0] attr, code, tag0, tag1;
 logic [63:0] px;
@@ -66,7 +62,6 @@ wire   [1:0] fband   = text ? 2'd0 : fy[3:2];
 wire  [15:0] tag     = {2'b10, fband, tcode};
 wire   [3:0] colour  = text ? attr[7:4] : {1'b0, attr[6:4]};
 
-// graphics rows of the tile being loaded: two asked for ahead, written to the cache byte by byte
 logic  [2:0] asked, got;
 logic  [1:0] wcol;
 logic  [2:0] wbyte;
@@ -78,7 +73,6 @@ wire         rdy = rr_rdy && kill == 3'd0;
 
 wire   [7:0] fb = b0[{wbyte, 3'b000} +: 8];
 
-// pixel cnt of the tile
 wire  [3:0] pxn = text ? {1'b0, cnt[2:0]} : (flipx ? ~cnt[3:0] : cnt[3:0]);
 wire  [7:0] tb  = px[{1'b0, pxn[2:1], 3'b000} +: 8];
 wire  [7:0] l0  = px[{pxn[3:2], 1'b0, 3'b000} +: 8];
@@ -86,7 +80,6 @@ wire  [7:0] l1  = px[{pxn[3:2], 1'b1, 3'b000} +: 8];
 wire  [3:0] pix = text ? (pxn[0] ? {tb[7], tb[5], tb[3], tb[1]} : {tb[6], tb[4], tb[2], tb[0]})
                        : {l1[{1'b1, pxn[1:0]}], l1[{1'b0, pxn[1:0]}], l0[{1'b1, pxn[1:0]}], l0[{1'b0, pxn[1:0]}]};
 
-// port B: the display's slot first, then one engine access per clock
 logic [12:0] ea;
 logic        ewe, erd;
 logic  [7:0] ed;
@@ -127,7 +120,6 @@ assign rd  = ed;
 assign rwe = ewe && !dslot;
 wire go = !dslot;
 
-// read data comes back two clocks after its issue: ra is registered in the RAM, rq is taken the clock after
 logic       rv1;
 logic [2:0] rn1;
 logic       dv1;

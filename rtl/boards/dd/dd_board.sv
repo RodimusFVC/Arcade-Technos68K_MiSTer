@@ -2,9 +2,9 @@
 //  dd_board - Double Dragon 3 (TA-0030), The Combatribes, WWF WrestleFest (TA-0031) and their bootlegs
 //  Copyright (C) 2026 Rodimus
 //
-//  Based on MAME ddragon3.cpp / ddragon3_v.cpp (Bryan McPhail, David Haywood)
+//  Based on MAME technos/ddragon3.cpp, ddragon3_v.cpp (copyright-holders: Bryan McPhail, David Haywood)
 //
-//  Variants: 3 ddragon3, 4 ddragon3b, 5 ctribe, 6 wwfwfest, 7 wwfwfstb. Picture: tk_video in the dispatcher.
+//  Variants: 3 ddragon3, 4 ddragon3b, 5 ctribe, 6 wwfwfest, 7 wwfwfstb
 //============================================================================
 
 module dd_board
@@ -51,13 +51,12 @@ module dd_board
     output logic  [7:0] hs_data_out,
     input  logic        hs_write,
 
-    output ram_pool_pkg::pram_i_t [13:0] pr_i,       // port A of 0-9, 11; port B of 0 1
+    output ram_pool_pkg::pram_i_t [13:0] pr_i,
     input  ram_pool_pkg::pram_o_t [13:0] pr_o
 );
 
 wire run = !pause;
 
-// ------------------------------------------------------------------ main CPU
 wire [23:0] a    = m68k_0_o.a[23:0];
 wire [15:0] dout = m68k_0_o.d[15:0];
 wire        as   = !m68k_0_o.as_n;
@@ -68,15 +67,15 @@ wire        wr_l = mem && !m68k_0_o.rw && !m68k_0_o.lds_n;
 wire        wr   = wr_h || wr_l;
 
 wire is3 = variant == 8'd3;
-wire isb = variant == 8'd4 || variant == 8'd5;       // ddragon3b, ctribe: same map
+wire isb = variant == 8'd4 || variant == 8'd5;
 wire isc = variant == 8'd5;
 wire isw = variant == 8'd6 || variant == 8'd7;
 wire isv = variant == 8'd7;
 
 wire cs_rom = a[23:19] == 5'd0;
-wire cs_wrk = a[23:14] == 10'h070;                                       // 1C0000
-wire cs_map = a[23:14] == 10'h020 && !(isb && a[13:12] == 2'b01);        // 080000
-wire cs_txt = isw && a[23:13] == 11'h060;                                // 0C0000
+wire cs_wrk = a[23:14] == 10'h070;
+wire cs_map = a[23:14] == 10'h020 && !(isb && a[13:12] == 2'b01);
+wire cs_txt = isw && a[23:13] == 11'h060;
 wire cs_spr = isw ? a[23:13] == 11'h061 : is3 ? a[23:12] == 12'h180 : a[23:12] == 12'h081;
 wire cs_pal = isw ? a[23:16] == 8'h18 : a[23:11] == (is3 ? 13'h280 : 13'h200);
 wire cs_scr = isw ? a[23:4] == 20'h10000 : a[23:4] == 20'h0C000;
@@ -185,9 +184,7 @@ assign m68k_0_i.br_n    = 1'b1;
 assign m68k_0_i.bgack_n = 1'b1;
 assign m68k_0_i.mode    = 1'b0;
 
-// ------------------------------------------------------------------ picture
-// layer A = foreground RAM, layer B = background RAM
-// WrestleFest pri (written: 78, 7B, 7C): bits 2:0 not 0 = A below B, scroll registers exchanged; bit 2 = sprites between them
+// WrestleFest pri bits 2:0 not 0: layers and scroll registers exchanged; bit 2: sprites between the layers
 wire swap = isw && pri[2:0] != 3'd0;
 always_comb begin
     vid_i          = '0;
@@ -216,7 +213,6 @@ always_comb begin
     end
 end
 
-// ------------------------------------------------------------------ sound
 logic [12:0] snd_a;
 logic  [7:0] snd_d;
 logic        snd_we;
@@ -231,7 +227,6 @@ tk_sound snd
     .audio_l(audio_l), .audio_r(audio_r)
 );
 
-// ------------------------------------------------------------------ RAM pool
 always_comb begin
     pr_i = '0;
     pr_i[0].a_addr = {1'b0, 2'd0, a[13:1]};
@@ -261,7 +256,7 @@ always_comb begin
     pr_i[6].a_addr = {4'd0, a[12:1]};
     pr_i[6].a_d    = 8'd0;
     pr_i[6].a_we   = wr && cs_txt;
-    pr_i[7].a_addr = {4'd0, a[12:1]};                 // byte writes land in the low byte from either half
+    pr_i[7].a_addr = {4'd0, a[12:1]};
     pr_i[7].a_d    = dout[7:0];
     pr_i[7].a_we   = wr && cs_txt;
     pr_i[8].a_addr = {4'd0, spr_a};

@@ -2,11 +2,10 @@
 //  ws_board - WWF Superstars (TA-0024) and its bootlegs
 //  Copyright (C) 2026 Rodimus
 //
-//  Based on MAME wwfsstar.cpp (David Haywood, R. Belmont)
+//  Based on MAME technos/wwfsstar.cpp (copyright-holders: David Haywood, Stephane Humbert)
 //
-//  6 MHz dots, 384 x 272. The scan counter runs 0-271, the video address counter 08-FF then E8-FF; picture = 08-F7.
-//  RAM pool: 0 1 work RAM, 2 3 palette, 4 5 background map, 6 7 text map, 8 9 sprite list, 11 sound, 13 sprite line buffers.
-//  Port B of the low blocks belongs to the picture; 6 port B upper half = text tags and line buffers.
+//  RAM pool: 0 1 work RAM, 2 3 palette, 4 5 background map, 6 7 text map, 8 9 sprite list, 11 sound, 13 sprite line buffers
+//  Port B: 5 background cache, 7 text cache, upper half of 6 text tags and line buffers
 //============================================================================
 
 module ws_board
@@ -17,10 +16,10 @@ module ws_board
     input  logic  [7:0] variant,
     output logic        ce_pix,
 
-    input  logic        ce_p,                        // 68000 phase enables (the CPU slot gets the same ones)
+    input  logic        ce_p,
     input  logic        ce_n,
-    input  logic        ce_fm,                       // 3.579545 MHz: Z80, FM
-    input  logic        ce_oki,                      // ADPCM chip clock
+    input  logic        ce_fm,
+    input  logic        ce_oki,
 
     input  logic [63:0] in_ports,
 
@@ -37,22 +36,22 @@ module ws_board
     output chip_pool_pkg::okim6295_i_t okim6295_0_i,
     input  chip_pool_pkg::okim6295_o_t okim6295_0_o,
 
-    output logic [15:0] rom0_a,                      // Z80 program, one clk
+    output logic [15:0] rom0_a,
     input  logic  [7:0] rom0_d,
-    output logic        prg_rd,                      // 68000 program: hold prg_rd + prg_a until prg_ok
+    output logic        prg_rd,
     output logic [19:1] prg_a,
     input  logic [15:0] prg_q,
     input  logic        prg_ok,
-    output logic  [3:0] row_req,                     // DDR3 rows (rom_rows clients): pulse, addr held until gnt
+    output logic  [3:0] row_req,
     output logic  [3:0][24:0] row_addr,
     input  logic  [3:0] row_gnt,
     input  logic  [3:0] row_rdy,
     input  logic [63:0] row_q,
-    output logic        byte_en,                     // DDR3 bytes (ADPCM)
+    output logic        byte_en,
     output logic [24:0] byte_addr,
     input  logic  [7:0] byte_q,
     input  logic        byte_rdy,
-    output logic        vram_we,                     // DDR3 RAM writes: pulse while vram_wbusy is low
+    output logic        vram_we,
     output logic [24:0] vram_addr,
     output logic [63:0] vram_din,
     output logic  [7:0] vram_be,
@@ -73,7 +72,7 @@ module ws_board
     output logic signed [15:0] audio_l,
     output logic signed [15:0] audio_r,
 
-    input  logic [15:0] hs_address,                  // byte offset in the work RAM: bit 0 = 0 -> block 0, 1 -> block 1
+    input  logic [15:0] hs_address,
     input  logic  [7:0] hs_data_in,
     output logic  [7:0] hs_data_out,
     input  logic        hs_write,
@@ -83,11 +82,10 @@ module ws_board
 );
 
 wire run  = !pause;
-wire is2  = variant == 8'd2;                         // 2 x YM2203
+wire is2  = variant == 8'd2;
 
-// ------------------------------------------------------------------ raster
-logic [3:0] pph;                                     // clock within the dot, 0-7
-logic [8:0] hc, idx;                                 // idx: scan line - 8
+logic [3:0] pph;
+logic [8:0] hc, idx;
 wire        dot       = pph == 4'd7;
 wire        line_tick = dot && hc == 9'd383;
 wire  [8:0] idx_n     = idx == 9'd271 ? 9'd0 : idx + 9'd1;
@@ -113,7 +111,6 @@ always_ff @(posedge clk) begin
     end
 end
 
-// ------------------------------------------------------------------ main CPU
 wire [23:0] a    = m68k_0_o.a[23:0];
 wire [15:0] dout = m68k_0_o.d[15:0];
 wire        as   = !m68k_0_o.as_n;
@@ -201,7 +198,6 @@ assign m68k_0_i.br_n    = 1'b1;
 assign m68k_0_i.bgack_n = 1'b1;
 assign m68k_0_i.mode    = 1'b0;
 
-// ------------------------------------------------------------------ picture: line n + 1 is drawn while line n is shown
 wire        dslot = pph == 4'd0 && !hc[8];
 wire  [7:0] dx    = hc[7:0] ^ {8{flip}};
 logic [7:0] txt_p, bg_p, spr_p;
@@ -256,7 +252,6 @@ always_ff @(posedge clk) if (pph == 4'd5) begin
     if (hc == hs_at) video_vs <= idx >= vs_at && idx < vs_at + 9'd3;
 end
 
-// ------------------------------------------------------------------ sound CPU
 wire [15:0] za   = z80_0_o.a;
 wire  [7:0] zdo  = z80_0_o.dout;
 wire        zmem = !z80_0_o.mreq_n && z80_0_o.rfsh_n;
@@ -317,7 +312,6 @@ assign okim6295_0_i.rom_ok   = byte_rdy;
 assign byte_en   = okim6295_0_o.rom_rd;
 assign byte_addr = 25'h0140000 + {7'd0, okim6295_0_o.rom_addr};
 
-// FM and SSG 0.45, ADPCM 0.47 per side
 wire signed [16:0] fm2   = {ym2203_0_o.fm[15], ym2203_0_o.fm} + {ym2203_1_o.fm[15], ym2203_1_o.fm};
 wire signed [16:0] fm_l  = is2 ? fm2 : {ym2151_0_o.left[15], ym2151_0_o.left};
 wire signed [16:0] fm_r  = is2 ? fm2 : {ym2151_0_o.right[15], ym2151_0_o.right};
@@ -340,7 +334,6 @@ always_ff @(posedge clk) begin
     if (reset) ssg_dc <= '0;
 end
 
-// ------------------------------------------------------------------ RAM pool
 always_comb begin
     pr_i = '0;
     pr_i[0].a_addr = {3'd0, a[13:1]};

@@ -1,5 +1,5 @@
 //============================================================================
-//  tk_sound - Z80, YM2151 and MSM6295 of the dd and sf boards (chips in the dispatcher)
+//  tk_sound - Z80, YM2151 and MSM6295 wiring of the dd and sf boards
 //  Copyright (C) 2026 Rodimus
 //============================================================================
 module tk_sound
@@ -7,7 +7,7 @@ module tk_sound
     input  logic        clk,
     input  logic        reset,
     input  logic        ce_fm, ce_oki,
-    input  logic        low_map,                     // The Combatribes: 32K program, devices at 8000-A000; else C000-E800
+    input  logic        low_map,
     input  logic        mono,
     input  logic        a17_inv,                     // ADPCM ROM halves swapped on the board
     input  logic  [7:0] fm_vol, oki_vol,             // 256 = 1.0

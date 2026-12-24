@@ -1,5 +1,5 @@
 //============================================================================
-//  tk_pkg - bus between the dd / sf boards and the shared picture (tk_video)
+//  tk_pkg - bus between the dd / sf boards and tk_video
 //  Copyright (C) 2026 Rodimus
 //============================================================================
 package tk_pkg;

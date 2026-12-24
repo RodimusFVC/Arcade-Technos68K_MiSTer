@@ -2,9 +2,7 @@
 //  sf_board - Shadow Force (TA-0032)
 //  Copyright (C) 2026 Rodimus
 //
-//  Based on MAME shadfrce.cpp (Bryan McPhail, David Haywood)
-//
-//  Picture: tk_video in the dispatcher.
+//  Based on MAME technos/shadfrce.cpp (copyright-holders: David Haywood)
 //============================================================================
 
 module sf_board
@@ -50,13 +48,12 @@ module sf_board
     output logic  [7:0] hs_data_out,
     input  logic        hs_write,
 
-    output ram_pool_pkg::pram_i_t [13:0] pr_i,       // port A of 0-9, 11; port B of 0 1
+    output ram_pool_pkg::pram_i_t [13:0] pr_i,
     input  ram_pool_pkg::pram_o_t [13:0] pr_o
 );
 
 wire run = !pause;
 
-// ------------------------------------------------------------------ main CPU
 wire [23:0] a    = m68k_0_o.a[23:0];
 wire [15:0] dout = m68k_0_o.d[15:0];
 wire        as   = !m68k_0_o.as_n;
@@ -67,12 +64,12 @@ wire        wr_l = mem && !m68k_0_o.rw && !m68k_0_o.lds_n;
 wire        wr   = wr_h || wr_l;
 
 wire cs_rom = a[23:20] == 4'd0;
-wire cs_map = a[23:14] == 10'h040;                   // 100000
-wire cs_txt = a[23:13] == 11'h0A0;                   // 140000
-wire cs_spr = a[23:13] == 11'h0A1;                   // 142000
-wire cs_pal = a[23:15] == 9'h030;                    // 180000
+wire cs_map = a[23:14] == 10'h040;
+wire cs_txt = a[23:13] == 11'h0A0;
+wire cs_spr = a[23:13] == 11'h0A1;
+wire cs_pal = a[23:15] == 9'h030;
 wire cs_scr = a[23:4]  == 20'h1C000;
-wire cs_reg = a[23:6]  == 18'h7400;                  // 1D0000
+wire cs_reg = a[23:6]  == 18'h7400;
 wire cs_wrk = a[23:16] == 8'h1F;
 wire [13:0] pal_a = a[14:1];
 wire [11:0] spr_a = a[12:1];
@@ -188,7 +185,6 @@ always_comb begin
     vid_i.syb      = sy1;
 end
 
-// ------------------------------------------------------------------ sound
 logic [12:0] snd_a;
 logic  [7:0] snd_d;
 logic        snd_we;
@@ -203,7 +199,6 @@ tk_sound snd
     .audio_l(audio_l), .audio_r(audio_r)
 );
 
-// ------------------------------------------------------------------ RAM pool
 always_comb begin
     pr_i = '0;
     pr_i[0].a_addr = {1'b0, a[15:1]};
@@ -233,7 +228,7 @@ always_comb begin
     pr_i[6].a_addr = {4'd0, a[12:1]};
     pr_i[6].a_d    = dout[15:8];
     pr_i[6].a_we   = wr && cs_txt;
-    pr_i[7].a_addr = {4'd0, a[12:1]};                 // byte writes land in the low byte from either half
+    pr_i[7].a_addr = {4'd0, a[12:1]};
     pr_i[7].a_d    = dout[7:0];
     pr_i[7].a_we   = wr && cs_txt;
     pr_i[8].a_addr = {4'd0, spr_a};
