@@ -1,0 +1,76 @@
+<misterromdescription>
+    <name>Block Out (Europe And Oceania)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Block Out</series>
+    <year>1989</year>
+    <manufacturer>Technos Japan / California Dreams</manufacturer>
+    <category>Puzzle</category>
+
+    <setname>blockout3</setname>
+    <parent>blockout</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>4</num_buttons>
+    <buttons names="A,B,C,Drop,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Y,Select,Start,R,L"/>
+
+    <switches default="FF,FF">
+        <dip name="Coinage" bits="0,1" ids="3C/1C,2C/1C,1C/1C,1C/2C" values="0,1,3,2"/>
+        <dip name="1 Coin to Continue" bits="4" ids="Off,On" values="1,0"/>
+        <dip name="Demo Sounds" bits="5" ids="Off,On"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Very Hard" values="2,3,1,0"/>
+        <dip name="Rotate Buttons" bits="10" ids="2,3"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            08 00 00 00 FF FF FF FF FF FF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 08 06 07 13 0C 0B 09 0A
+            10 0E 0F 14 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 11 12 17 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 05 0D 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="blockout3.zip|blockout.zip">
+        <part crc="36fc13a0" name="blockout-1-27c010-ic81.bin"/>
+        <part repeat="0x60000">00</part>
+        <part crc="48916a07" name="blockout-2-27c010-ic91.bin"/>
+        <part repeat="0x60000">00</part>
+        <part crc="3ea01f78" name="blockout-3-27256-ic73.bin"/>
+        <part repeat="0x38000">00</part>
+        <part crc="15c5a99d" name="blockout-4-27c010-ic78.bin"/>
+        <part repeat="0x20000">00</part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            01 5F 6C 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 1F A2 00 78 32 05
+            00 00 1E CE 00 04 00 00
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="124"></nvram>
+
+    <remark>Block Out (Europe And Oceania) (Technos Japan / California Dreams)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

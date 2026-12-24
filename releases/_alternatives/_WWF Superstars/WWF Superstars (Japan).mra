@@ -1,0 +1,82 @@
+<misterromdescription>
+    <name>WWF Superstars (Japan)</name>
+    <region>Japan</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>WWF Superstars</series>
+    <year>1989</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Wrestling</category>
+
+    <setname>wwfsstarj</setname>
+    <parent>wwfsstar</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Left,Right,Co-op Start (P2),-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="FF,FF">
+        <dip name="Coin A" bits="0,2" ids="4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C,1C/5C" values="0,1,2,7,6,5,4,3"/>
+        <dip name="Coin B" bits="3,5" ids="4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C,1C/5C" values="0,1,2,7,6,5,4,3"/>
+        <dip name="Flip Screen" bits="7" ids="Off,On" values="1,0"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Hardest" values="1,3,2,0"/>
+        <dip name="Demo Sounds" bits="10" ids="Off,On"/>
+        <dip name="Super Techniques" bits="11" ids="Normal,Hard" values="1,0"/>
+        <dip name="Time" bits="12,13" ids="+2:30,Default,-2:30,-5:00" values="2,3,1,0"/>
+        <dip name="Health For Winning" bits="15" ids="No,Yes" values="1,0"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            01 00 00 00 FF FF FF FF FE FF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 05 06 00 13 0C 0B 09 0A
+            0D 0E 0F 14 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 11 12 16 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="wwfsstarj.zip|wwfsstar.zip">
+        <part crc="f872e968" name="24ac-0_j-1_japan.34"/>
+        <part repeat="0x60000">00</part>
+        <part crc="c70bcd23" name="24ad-0_j-1_japan.35"/>
+        <part repeat="0x60000">00</part>
+        <part crc="1e44f8aa" name="24ab-0.12"/>
+        <part repeat="0x18000">00</part>
+        <part crc="b9201b36" name="24aa-0_j.58"/>
+        <part crc="703ff08f" name="24a9-0.46"/>
+        <part crc="61138487" name="24j8-0.45"/>
+        <part repeat="0x80000">00</part>
+        <interleave input="8" output="16">
+            <part crc="e0a1909e" name="24j7-0.113" offset="0x0" length="0x40000" map="01"/>
+            <part crc="77932ef8" name="24j6-0.112" offset="0x0" length="0x40000" map="10"/>
+        </interleave>
+        <part repeat="0x580000">00</part>
+        <interleave input="8" output="16">
+            <part crc="fa76d1f0" name="c951.114" offset="0x0" length="0x80000" map="01"/>
+            <part crc="c4a589a3" name="24j4-0.115" offset="0x0" length="0x40000" map="01"/>
+            <part crc="d6bca436" name="24j5-0.116" offset="0x0" length="0x40000" map="01"/>
+            <part crc="cca5703d" name="c950.117" offset="0x0" length="0x80000" map="10"/>
+            <part crc="dc1b7600" name="24j2-0.118" offset="0x0" length="0x40000" map="10"/>
+            <part crc="3ba12d43" name="24j3-0.119" offset="0x0" length="0x40000" map="10"/>
+        </interleave>
+    </rom>
+
+    <remark>WWF Superstars (Japan) (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

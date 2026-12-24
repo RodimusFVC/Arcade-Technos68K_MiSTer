@@ -1,0 +1,95 @@
+<misterromdescription>
+    <name>WWF WrestleFest</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>WWF WrestleFest</series>
+    <year>1991</year>
+    <manufacturer>Technos Japan (Tecmo license)</manufacturer>
+    <category>Wrestling</category>
+
+    <setname>wwfwfest</setname>
+    <parent>wwfwfest</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>4 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="A,B,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="EF,FF">
+        <dip name="Coin A" bits="0,1" ids="3C/1C,2C/1C,1C/1C,1C/2C" values="0,1,3,2"/>
+        <dip name="Buy In Price" bits="2" ids="1 Coin,As start price" values="1,0"/>
+        <dip name="Regain Power Price" bits="3" ids="1 Coin,As start price" values="1,0"/>
+        <dip name="Continue Price" bits="4" ids="1 Coin,As start price" values="1,0"/>
+        <dip name="Demo Sounds" bits="5" ids="Off,On"/>
+        <dip name="Flip Screen" bits="6" ids="Off,On" values="1,0"/>
+        <dip name="FBI Logo" bits="7" ids="Off,On"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Hardest" values="2,3,1,0"/>
+        <dip name="Players" bits="10,11" ids="2,3,4" values="1,2,3"/>
+        <dip name="Clear Stage Power Up" bits="13,14" ids="0,12,24,32" values="0,1,3,2"/>
+        <dip name="Championship Game" bits="15" ids="4th,5th"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            06 00 00 00 FF FF FF FF FF EF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 05 06 00 13 0C 0B 09 0A
+            0D 0E 00 14 43 42 40 41 44 45 00 55 4B 4A 48 49
+            4C 4D 00 56 11 16 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="wwfwfest.zip">
+        <part crc="933ea1a0" name="31e14-0.ic18"/>
+        <part repeat="0x40000">00</part>
+        <part crc="bd02e3c4" name="31e13-0.ic19"/>
+        <part repeat="0x40000">00</part>
+        <part crc="5ddebfea" name="31a11-2.ic42"/>
+        <part repeat="0x10000">00</part>
+        <part crc="06f22615" name="31e12-0.ic33"/>
+        <part crc="6c522edb" name="31j10.ic73"/>
+        <part repeat="0x40000">00</part>
+        <part crc="82ed7155" name="31j1.ic2"/>
+        <part crc="8a12b450" name="31j0.ic1"/>
+        <part repeat="0x580000">00</part>
+        <interleave input="8" output="32">
+            <part crc="e395cf1d" name="31j3.ic9" offset="0x0" length="0x100000" map="0001"/>
+            <part crc="b5a97465" name="31j2.ic8" offset="0x0" length="0x100000" map="0001"/>
+            <part crc="2ce545e8" name="31j5.ic11" offset="0x0" length="0x100000" map="0010"/>
+            <part crc="00edb66a" name="31j4.ic10" offset="0x0" length="0x100000" map="0010"/>
+            <part crc="79956cf8" name="31j6.ic12" offset="0x0" length="0x100000" map="0100"/>
+            <part crc="74d774c3" name="31j7.ic13" offset="0x0" length="0x100000" map="0100"/>
+            <part crc="dd387289" name="31j9.ic15" offset="0x0" length="0x100000" map="1000"/>
+            <part crc="44abe127" name="31j8.ic14" offset="0x0" length="0x100000" map="1000"/>
+        </interleave>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 9C 30 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 00 C2 00 84 08 01
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="132"></nvram>
+
+    <remark>WWF WrestleFest (World) (Technos Japan (Tecmo License))</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

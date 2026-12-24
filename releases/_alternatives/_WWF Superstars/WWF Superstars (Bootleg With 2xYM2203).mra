@@ -1,0 +1,119 @@
+<misterromdescription>
+    <name>WWF Superstars (Bootleg With 2xYM2203)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>yes</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>WWF Superstars</series>
+    <year>1989</year>
+    <manufacturer>bootleg</manufacturer>
+    <category>Wrestling</category>
+
+    <setname>wwfsstarb2</setname>
+    <parent>wwfsstar</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Left,Right,Co-op Start (P2),-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="FF,FF">
+        <dip name="Coin A" bits="0,2" ids="4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C,1C/5C" values="0,1,2,7,6,5,4,3"/>
+        <dip name="Coin B" bits="3,5" ids="4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C,1C/5C" values="0,1,2,7,6,5,4,3"/>
+        <dip name="Flip Screen" bits="7" ids="Off,On" values="1,0"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Hardest" values="1,3,2,0"/>
+        <dip name="Demo Sounds" bits="10" ids="Off,On"/>
+        <dip name="Super Techniques" bits="11" ids="Normal,Hard" values="1,0"/>
+        <dip name="Time" bits="12,13" ids="+2:30,Default,-2:30,-5:00" values="2,3,1,0"/>
+        <dip name="Health For Winning" bits="15" ids="No,Yes" values="1,0"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            02 00 00 00 FF FF FF FF FE FF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 05 06 00 13 0C 0B 09 0A
+            0D 0E 0F 14 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 11 12 16 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="wwfsstarb2.zip|wwfsstar.zip">
+        <part crc="621df265" name="28.bin"/>
+        <part crc="a3382dfe" name="29.bin"/>
+        <part repeat="0x60000">00</part>
+        <part crc="369559e6" name="30.bin"/>
+        <part crc="8cbcd5aa" name="31.bin"/>
+        <part repeat="0x60000">00</part>
+        <part crc="03571814" name="13.bin"/>
+        <part repeat="0x18000">00</part>
+        <part crc="154ca5ce" name="54.bin"/>
+        <part crc="3d4684dc" name="75.bin"/>
+        <part crc="6e63c457" name="51.bin"/>
+        <part crc="d7018a9c" name="56.bin"/>
+        <part crc="8a35a20e" name="50.bin"/>
+        <part crc="6df08962" name="55.bin"/>
+        <part repeat="0x80000">00</part>
+        <interleave input="8" output="16">
+            <part crc="51157385" name="4_40.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="7fc79df5" name="8_41.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="a14076b0" name="12_42.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="251372fd" name="16_43.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="b9edcb64" name="3_28.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="985e5180" name="7_29.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="b2fad792" name="11_30.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="4f965fa9" name="15_31.bin" offset="0x0" length="0x10000" map="10"/>
+        </interleave>
+        <part repeat="0x580000">00</part>
+        <interleave input="8" output="16">
+            <part crc="d807b09a" name="1_12.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="d8ea94d3" name="5_13.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="5e8d7407" name="9_14.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="9005e942" name="13_15.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="aafc4a38" name="2_16.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="e48b88fb" name="6_17.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="ed7f69d5" name="10_18.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="4d75fd89" name="14_19.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="7426d444" name="21_20.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="af11ad2a" name="24_21.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="ef12069f" name="27_22.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="08343e7f" name="30_23.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="aac5a928" name="33_24.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="67eb7bea" name="36_25.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="970b6e76" name="39_26.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="242caff5" name="42_27.bin" offset="0x0" length="0x10000" map="01"/>
+            <part crc="f3eb8ab9" name="22_32.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="2ca91eaf" name="25_33.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="bbf69c6a" name="28_34.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="76b08bcd" name="31_35.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="681f5b5e" name="34_36.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="81fe1bf7" name="37_37.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="c52eee5e" name="40_38.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="b2a8050e" name="43_39.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="9d648d82" name="23_44.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="742a79db" name="26_45.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="f6923db6" name="29_46.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="9becd621" name="32_47.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="f94c74d5" name="35_48.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="94094518" name="38_49.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="7b5b9d83" name="41_50.bin" offset="0x0" length="0x10000" map="10"/>
+            <part crc="70fda626" name="44_51.bin" offset="0x0" length="0x10000" map="10"/>
+        </interleave>
+    </rom>
+
+    <remark>WWF Superstars (Bootleg With 2xYM2203)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

@@ -1,0 +1,88 @@
+<misterromdescription>
+    <name>The Combatribes (Bootleg Set 1)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>yes</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>The Combatribes</series>
+    <year>1990</year>
+    <manufacturer>bootleg</manufacturer>
+    <category>Beat 'em Up</category>
+
+    <setname>ctribeb</setname>
+    <parent>ctribe</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>3 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Punch,Jump,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="FF,FF">
+        <dip name="Coinage" bits="0,1" ids="3C/1C,2C/1C,1C/1C,1C/2C" values="0,1,3,2"/>
+        <dip name="Continue Discount" bits="4" ids="Off,On" values="1,0"/>
+        <dip name="Demo Sounds" bits="5" ids="Off,On"/>
+        <dip name="Flip Screen" bits="6" ids="Off,On" values="1,0"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Hardest" values="2,3,1,0"/>
+        <dip name="Timer Speed" bits="10" ids="Normal,Fast" values="1,0"/>
+        <dip name="Service Mode" bits="12" ids="Off,On" values="1,0"/>
+        <dip name="Stage Clear Energy" bits="13" ids="0 or 100,50 or 150" values="1,0"/>
+        <dip name="More Stage Clear Energy" bits="14" ids="Off,On" values="1,0"/>
+        <dip name="Players" bits="15" ids="2,3" values="1,0"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 01 FF FF FF FF F7 FF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 05 06 07 13 0C 0B 09 0A
+            0D 0E 0F 14 43 42 40 41 44 45 46 55 00 00 00 00
+            00 00 00 00 11 12 16 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="ctribeb.zip|ctribe.zip">
+        <part crc="2ece8681" name="ct_ep3.rom"/>
+        <part repeat="0x60000">00</part>
+        <part crc="9cfa997f" name="ct_ep1.rom"/>
+        <part crc="8c2c6dbd" name="ct_ep2.rom"/>
+        <part repeat="0x50000">00</part>
+        <part crc="4346de13" name="ct_ep4.rom"/>
+        <part repeat="0x38000">00</part>
+        <part crc="9963a6be" name="ct_mr8.rom"/>
+        <part repeat="0x80000">00</part>
+        <interleave input="8" output="16">
+            <part crc="617530fc" name="ct_mr6.rom" offset="0x0" length="0x40000" map="01"/>
+            <part crc="b84fda09" name="ct_mr4.rom" offset="0x0" length="0x40000" map="01"/>
+            <part crc="a8b773f1" name="ct_mr7.rom" offset="0x0" length="0x40000" map="10"/>
+            <part crc="cef0a821" name="ct_mr5.rom" offset="0x0" length="0x40000" map="10"/>
+        </interleave>
+        <part repeat="0x500000">00</part>
+        <interleave input="8" output="32">
+            <part crc="1ac2a461" name="ct_mr3.rom" offset="0x0" length="0x80000" map="0001"/>
+            <part crc="972faddb" name="ct_ep5.rom" offset="0x0" length="0x10000" map="0001"/>
+            <part crc="8c796707" name="ct_mr2.rom" offset="0x0" length="0x80000" map="0010"/>
+            <part crc="eb3ab374" name="ct_ep6.rom" offset="0x0" length="0x10000" map="0010"/>
+            <part crc="1c9badbd" name="ct_mr1.rom" offset="0x0" length="0x80000" map="0100"/>
+            <part crc="c602ac97" name="ct_ep7.rom" offset="0x0" length="0x10000" map="0100"/>
+            <part crc="ba73c49e" name="ct_mr0.rom" offset="0x0" length="0x80000" map="1000"/>
+            <part crc="4da1d8e5" name="ct_ep8.rom" offset="0x0" length="0x10000" map="1000"/>
+        </interleave>
+        <part repeat="0x1C0000">00</part>
+    </rom>
+
+    <remark>The Combatribes (Bootleg Set 1)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

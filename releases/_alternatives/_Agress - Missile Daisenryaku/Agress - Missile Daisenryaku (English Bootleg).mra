@@ -1,0 +1,76 @@
+<misterromdescription>
+    <name>Agress - Missile Daisenryaku (English Bootleg)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>yes</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Agress - Missile Daisenryaku</series>
+    <year>2003</year>
+    <manufacturer>bootleg</manufacturer>
+    <category>Puzzle</category>
+
+    <setname>agressb</setname>
+    <parent>agress</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (simultaneous)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Stop,Stop 2,Bomb,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="FF,FF">
+        <dip name="Coinage" bits="0,1" ids="3C/1C,2C/1C,1C/1C,1C/2C" values="0,1,3,2"/>
+        <dip name="Demo Sounds" bits="5" ids="Off,On"/>
+        <dip name="Opening Cut" bits="2" ids="Off,On"/>
+        <dip name="Difficulty" bits="8,9" ids="Easy,Normal,Hard,Very Hard" values="2,3,1,0"/>
+        <dip name="Lives" bits="10" ids="1,2"/>
+    </switches>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            09 00 00 00 FF FF FF FF FF FF FF FF 80 80 80 80
+            80 00 01 80 04 03 01 02 05 06 07 13 0C 0B 09 0A
+            0D 0E 0F 14 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 11 12 17 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="agressb.zip|agress.zip">
+        <part crc="a1875175" name="palco1.ic81"/>
+        <part repeat="0x60000">00</part>
+        <part crc="ab3182c3" name="palco2.ic91"/>
+        <part repeat="0x60000">00</part>
+        <part crc="2a21c97d" name="palco3.ic73"/>
+        <part repeat="0x38000">00</part>
+        <part crc="9dfd9cfe" name="palco4.ic78"/>
+        <part repeat="0x20000">00</part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            02 63 BC 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 1C 0A 00 04 00 00
+            00 00 1C 81 00 01 1D 1D
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="5"></nvram>
+
+    <remark>Agress - Missile Daisenryaku (English Bootleg)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>
