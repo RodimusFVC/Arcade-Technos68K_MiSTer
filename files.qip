@@ -10,6 +10,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/dispatcher/tk_tiles.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/dispatcher/tk_sprites.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/dispatcher/tk_video.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/dispatcher/tk_sound.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/dd/dd_plus.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/dd/dd_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/bo/bo_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/sf/sf_board.sv
@@ -17,10 +18,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/ws/ws_layer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/ws/ws_sprites.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/ws/ws_board.sv
 
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/artwork.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/art_resample.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/png_decode.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/inflate.sv
 
 set_global_assignment -name VERILOG_FILE rtl/mister_custom/pause.v
 set_global_assignment -name VERILOG_FILE rtl/mister_custom/hiscore.v

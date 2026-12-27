@@ -27,7 +27,9 @@
 
 module ddr_rom #(parameter [28:0] BASE_W   = 29'h07800000,  // DDR3 word address of index-0 byte 0 (byte 0x3C000000)
                  parameter int    ROW_INFL = 1,             // row reads in flight at most (see above)
-                 parameter bit    RAM_WR   = 1'b0)          // 1: the ram_* write port is used (see above)
+                 parameter bit    RAM_WR   = 1'b0,          // 1: the ram_* write port is used (see above)
+                 parameter int    AW       = 25,            // row / byte / RAM address bits (25 = a 32 MB image above BASE_W)
+                 parameter [28:0] DL_BASE_W = BASE_W)       // DDR3 word address of the download's byte 0 (AW > 25: the image may start lower)
 (
     input             clk,
 
@@ -38,17 +40,17 @@ module ddr_rom #(parameter [28:0] BASE_W   = 29'h07800000,  // DDR3 word address
     output            ioctl_wait,
 
     input             row_req,            // pulse; row_addr taken with it
-    input      [24:0] row_addr,
+    input    [AW-1:0] row_addr,
     output reg [63:0] row_q = 64'd0,
     output reg        row_rdy = 1'b0,     // pulse
 
     input             byte_en,            // fetch for the byte port only while its board runs
-    input      [24:0] byte_addr,
+    input    [AW-1:0] byte_addr,
     output      [7:0] byte_q,
     output            byte_rdy,           // byte_q is the byte at byte_addr
 
     input             ram_we,             // RAM_WR = 1: RAM write (pulse, ram_wbusy low)
-    input      [24:0] ram_addr,           // index-0 byte address of the 8-byte row
+    input    [AW-1:0] ram_addr,           // index-0 byte address of the 8-byte row
     input      [63:0] ram_din,
     input       [7:0] ram_be,
     output            ram_wbusy,          // a RAM write is pending
@@ -118,7 +120,7 @@ reg    [RQB:0] rd_n = '0;                   // reads in flight
 reg  [63:0] bc_d = 64'd0;
 reg  [28:0] bc_tag = 29'd0, bc_ftag = 29'd0;
 reg         bc_v = 1'b0, bc_stale = 1'b0;
-wire [28:0] byte_w = BASE_W + {7'd0, byte_addr[24:3]};
+wire [28:0] byte_w = BASE_W + 29'(byte_addr[AW-1:3]);
 wire        byte_want  = byte_en && !ioctl_download && !byte_rdy;
 wire        byte_first = ROW_INFL > 1 && byte_want;
 assign byte_rdy = bc_v && (bc_tag == byte_w);
@@ -133,7 +135,7 @@ always @(posedge clk) begin
 
     if (ioctl_wr0) begin
         dl_v <= 1'b1;
-        dl_a <= BASE_W + {7'd0, ioctl_addr[24:3]};
+        dl_a <= DL_BASE_W + {7'd0, ioctl_addr[24:3]};
         dl_d <= {8{ioctl_dout}};
         dl_b <= 8'd1 << ioctl_addr[2:0];
     end
@@ -142,11 +144,11 @@ always @(posedge clk) begin
     end
     if (rw_we) begin
         rw_v <= 1'b1;
-        rw_a <= BASE_W + {7'd0, ram_addr[24:3]};
+        rw_a <= BASE_W + 29'(ram_addr[AW-1:3]);
         rw_d <= ram_din;
         rw_b <= ram_be;
     end
-    if (row_req) rq_a[rq_wp] <= BASE_W + {7'd0, row_addr[24:3]};
+    if (row_req) rq_a[rq_wp] <= BASE_W + 29'(row_addr[AW-1:3]);
     if (ioctl_download) begin
         bc_v <= 1'b0;
         if (rd_byte) bc_stale <= 1'b1;                  // a fetch in flight returns pre-download data

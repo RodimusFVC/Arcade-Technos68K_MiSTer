@@ -191,6 +191,7 @@ logic        snd_we;
 tk_sound snd
 (
     .clk(clk), .reset(reset), .ce_fm(ce_fm), .ce_oki(ce_oki),
+    .plus(1'b0), .zpg_en(), .zpg_a(), .zpg_q(8'd0), .zpg_ok(1'b1), .oki_bank(), .ext(20'sd0),
     .low_map(1'b0), .mono(1'b0), .a17_inv(1'b0), .fm_vol(8'd128), .oki_vol(8'd128),
     .cmd_wr(cmd_wr), .cmd(cmd),
     .z80_i(z80_0_i), .z80_o(z80_0_o), .ym_i(ym2151_0_i), .ym_o(ym2151_0_o), .oki_i(okim6295_0_i), .oki_o(okim6295_0_o),

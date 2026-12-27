@@ -12,6 +12,7 @@ Index 0 = every ROM byte as dumped, no address or data permutation. Only byte la
   68000    even bytes at 0x000000, odd bytes at 0x080000 (two plain byte planes, not interleaved)
 Everything is read back from DDR3 except the Z80 program (the one block-RAM store).
 """
+import re
 import sys
 sys.path.insert(0, "/Work/Projects/RodimusCoresMaster_MiSTer/tools")
 import mra_lib
@@ -62,6 +63,7 @@ def bits(fields, move):
 
 class Core(mra_lib.Core):
     RBF = "Technos68K"
+    ARTWORK = False                 # the artwork module is out of this core (room for WrestleFest Plus)
     PER_DRIVER = True
     DRIVERS = [WWFS, DD3, BLK, SHAD]
     MACRO_HEADERS = []
@@ -99,6 +101,10 @@ class Core(mra_lib.Core):
         (BLK, "blockout", "empty_init"): 8, (BLK, "blockout", "init_agress"): 9,
         (SHAD, "shadfrce", "empty_init"): 10,
     }
+    # WrestleFest Plus (HeyBotcha): the user's own wwfwfestp.zip (patched ADPCM ROM + the plus*.bin images) over wwfwfest
+    PATCHED = {"wwfwfestp": dict(parent="wwfwfest", name="WWF WrestleFest Plus", manuf="Technos Japan / HeyBotcha", year="2026",
+                                 zip="wwfwfestp.zip", parts={"31j10.ic73": ("31j10.ic73", "f0062a33")})}
+    PATCHED_VARIANT = {"wwfwfestp": 11}
     # hs_measure.py: 3, 12, 32, 984, plus a margin for the core's boot; wwfsstar, ddragon3, ctribe have no score table
     HISCORE_INIT_FRAME = {"wwfwfest": 10, **{s: 25 for s in ("blockout", "blockout2", "blockout3", "blockoutj")}, "agress": 45, "shadfrce": 1000}
     HISCORE_FROM = {"wwfwfestk": "wwfwfest", "shadfrceu": "shadfrce"}
@@ -125,6 +131,32 @@ class Core(mra_lib.Core):
         b = self.BUTTONS_BY_SET.get(g["name"]) or self.BUTTONS_BY_SET.get(g["parent"])
         self.BUTTONS_BY_MACHINE = {**type(self).BUTTONS_BY_MACHINE, **({"blockout": b} if b else {})}
         return super().mra(g, games, with_art)
+
+    def patched_mra(self, key, games):
+        """WrestleFest Plus: its own variant byte, and the plus*.bin images as index-2 parts that Main writes straight
+        to DDR3 (<rom address>; tk_pkg offsets above 0x28000000). No CRC on the patch's files: a new patch release loads as it is."""
+        text = super().patched_mra(key, games)
+        v = self.PATCHED_VARIANT.get(key)
+        if v is None:
+            return text
+        text, n = re.subn(r'(<rom index="1">\s*<part>\s*)[0-9A-F]{2}', lambda m: m.group(1) + "%02X" % v, text)
+        assert n == 1, n
+        for f, (nf, crc) in self.PATCHED[key]["parts"].items():
+            old = f'<part crc="{crc}" name="{nf}"'
+            assert text.count(old) == 1, old
+            text = text.replace(old, f'<part name="{nf}"')
+        z = self.PATCHED[key]["zip"]
+        rom = lambda at, parts: (f'    <rom index="2" md5="none" zip="{z}" address="{at:#010x}">\n'
+                                 + "".join(f"        {p}\n" for p in parts) + "    </rom>\n")
+        plus = "    <!-- Index 2: WrestleFest Plus images, written straight to DDR3 -->\n"
+        for n in range(4):                          # 256 MB of sprites in four 64 MB loads
+            plus += rom(0x28000000 + n * 0x4000000, [f'<part name="plusspr.bin" offset="{n * 0x4000000:#x}" length="0x4000000"/>'])
+        plus += rom(0x38000000, ['<part name="plusbg.bin"/>', '<part name="plusdat.bin"/>', '<part name="plusprg.bin"/>',
+                                 '<part name="plusfg.bin"/>', '<part name="plusvox.bin"/>', '<part name="plusoki.bin"/>',
+                                 '<part repeat="0x80000">00</part>', '<part name="plussnd.bin"/>'])
+        mark = "    <!-- Index 3:"
+        assert text.count(mark) == 1
+        return text.replace(mark, plus + mark)
 
     def pre_place(self, segs, g, variant):
         out = []

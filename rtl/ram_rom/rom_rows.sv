@@ -13,19 +13,19 @@
 //  provided that the above copyright notice is retained. THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY.
 //============================================================================
 
-module rom_rows #(parameter int N = 4, parameter int INFL = 1)
+module rom_rows #(parameter int N = 4, parameter int INFL = 1, parameter int AW = 25)
 (
     input  logic             clk,
     input  logic             reset,
 
     input  logic [N-1:0]     req,
-    input  logic [N-1:0][24:0] addr,
+    input  logic [N-1:0][AW-1:0] addr,
     output logic [N-1:0]     gnt,
     output logic [N-1:0]     rdy,
     output logic [63:0]      q,
 
     output logic             row_req,
-    output logic [24:0]      row_addr,
+    output logic [AW-1:0]    row_addr,
     input  logic [63:0]      row_q,
     input  logic             row_rdy
 );
@@ -87,7 +87,7 @@ always_ff @(posedge clk) begin
             last      <= pick;
             gnt[pick] <= 1'b1;
             row_req   <= 1'b1;
-            row_addr  <= {addr[pick][24:3], 3'b000};
+            row_addr  <= {addr[pick][AW-1:3], 3'b000};
             pend      <= (pend | req) & ~onehot(pick);
         end else begin
             pend      <= pend | req;

@@ -4,7 +4,7 @@
 //
 //  Based on MAME technos/ddragon3.cpp, ddragon3_v.cpp (copyright-holders: Bryan McPhail, David Haywood)
 //
-//  Variants: 3 ddragon3, 4 ddragon3b, 5 ctribe, 6 wwfwfest, 7 wwfwfstb
+//  Variants: 3 ddragon3, 4 ddragon3b, 5 ctribe, 6 wwfwfest, 7 wwfwfstb, 11 wwfwfestp (WrestleFest Plus, dd_plus)
 //============================================================================
 
 module dd_board
@@ -13,6 +13,7 @@ module dd_board
     input  logic        reset,
     input  logic        pause,
     input  logic  [7:0] variant,
+    input  logic        wide_en,                     // WrestleFest Plus wide camera: 1 = 384 x 288, 0 = its middle 320 x 240
     input  logic        a17_inv,
     input  logic        ce_fm,
     input  logic        ce_oki,
@@ -27,6 +28,8 @@ module dd_board
     input  chip_pool_pkg::ym2151_o_t   ym2151_0_o,
     output chip_pool_pkg::okim6295_i_t okim6295_0_i,
     input  chip_pool_pkg::okim6295_o_t okim6295_0_o,
+    output chip_pool_pkg::okim6295_i_t okim6295_1_i,
+    input  chip_pool_pkg::okim6295_o_t okim6295_1_o,
 
     output logic [15:0] rom0_a,
     input  logic  [7:0] rom0_d,
@@ -34,10 +37,22 @@ module dd_board
     output logic [19:1] prg_a,
     input  logic [15:0] prg_q,
     input  logic        prg_ok,
+    output logic        rom0_we,
+    output logic [15:0] rom0_wa,
+    output logic  [7:0] rom0_wd,
     output logic        byte_en,
-    output logic [24:0] byte_addr,
+    output logic [28:0] byte_addr,
     input  logic  [7:0] byte_q,
     input  logic        byte_rdy,
+    output logic  [2:0]       row_req,
+    output logic  [2:0][28:0] row_addr,
+    input  logic  [2:0]       row_rdy,
+    input  logic [63:0]       row_q,
+    output logic        vram_we,
+    output logic [28:0] vram_addr,
+    output logic [63:0] vram_din,
+    output logic  [7:0] vram_be,
+    input  logic        vram_wbusy,
 
     input  logic        crt_flip,
     output tk_pkg::vid_i_t vid_i,
@@ -52,7 +67,11 @@ module dd_board
     input  logic        hs_write,
 
     output ram_pool_pkg::pram_i_t [13:0] pr_i,
-    input  ram_pool_pkg::pram_o_t [13:0] pr_o
+    input  ram_pool_pkg::pram_o_t [13:0] pr_o,
+    output ram_pool_pkg::pram_i_t [8:0] px_i,
+    input  ram_pool_pkg::pram_o_t [8:0] px_o,
+    output ram_pool_pkg::pram_i_t pc_i,
+    input  ram_pool_pkg::pram_o_t pc_o
 );
 
 wire run = !pause;
@@ -69,7 +88,8 @@ wire        wr   = wr_h || wr_l;
 wire is3 = variant == 8'd3;
 wire isb = variant == 8'd4 || variant == 8'd5;
 wire isc = variant == 8'd5;
-wire isw = variant == 8'd6 || variant == 8'd7;
+wire isp = variant == 8'd11;
+wire isw = variant == 8'd6 || variant == 8'd7 || isp;
 wire isv = variant == 8'd7;
 
 wire cs_rom = a[23:19] == 5'd0;
@@ -77,13 +97,14 @@ wire cs_wrk = a[23:14] == 10'h070;
 wire cs_map = a[23:14] == 10'h020 && !(isb && a[13:12] == 2'b01);
 wire cs_txt = isw && a[23:13] == 11'h060;
 wire cs_spr = isw ? a[23:13] == 11'h061 : is3 ? a[23:12] == 12'h180 : a[23:12] == 12'h081;
-wire cs_pal = isw ? a[23:16] == 8'h18 : a[23:11] == (is3 ? 13'h280 : 13'h200);
+wire cs_pl2 = isp && a[23:14] == 10'h110;
+wire cs_pal = isw ? a[23:16] == 8'h18 || cs_pl2 : a[23:11] == (is3 ? 13'h280 : 13'h200);
 wire cs_scr = isw ? a[23:4] == 20'h10000 : a[23:4] == 20'h0C000;
 wire cs_reg = isw ? a[23:6] == 18'h5000 : a[23:4] == (is3 ? 20'h10000 : 20'h14000);
 wire cs_inp = isw ? cs_reg && a[5] : a[23:4] == (is3 ? 20'h10000 : 20'h18000);
 
 // WrestleFest: palette address lines A5 and A6 are not connected
-wire [13:0] pal_a = isw ? {1'b0, a[15:7], a[4:1]} : {4'd0, a[10:1]};
+wire [13:0] pal_a = cs_pl2 ? {1'b1, a[13:1]} : isw ? {1'b0, a[15:7], a[4:1]} : {4'd0, a[10:1]};
 wire [11:0] spr_a = {isw & a[12], a[11:1]};
 
 logic [15:0] fgx, fgy, bgx, bgy;
@@ -133,6 +154,30 @@ always_ff @(posedge clk) begin
     end
 end
 
+wire        pl_cs, pl_ok, pl_busy, pl_bg, pl_wide;
+wire [15:0] pl_din, pl_front;
+wire        pl_sel = isp && pl_cs;
+wire        zpg_en, zpg_ok;
+wire [16:0] zpg_a;
+wire  [7:0] zpg_q;
+wire [24:0] snd_byte_addr;
+wire  [3:0] oki_bank;
+wire signed [19:0] vox_s = isp ? okim6295_1_o.sample : 20'sd0;
+dd_plus plus
+(
+    .clk(clk), .reset(reset || !isp), .ce_oki(ce_oki), .busy(pl_busy),
+    .a(a), .dout(dout), .mem(mem && isp), .rw(m68k_0_o.rw), .wr_h(wr_h && isp), .wr_l(wr_l && isp),
+    .cs(pl_cs), .din(pl_din), .ok(pl_ok), .txt_wr(wr && cs_txt && isp), .copy(copy && isp),
+    .bg_on(pl_bg), .wide_on(pl_wide), .front(pl_front),
+    .zpg_en(zpg_en), .zpg_a(zpg_a), .zpg_q(zpg_q), .zpg_ok(zpg_ok),
+    .okim6295_1_i(okim6295_1_i), .okim6295_1_o(okim6295_1_o),
+    .row_req(row_req), .row_addr(row_addr), .row_rdy(row_rdy), .row_q(row_q),
+    .vram_we(vram_we), .vram_addr(vram_addr), .vram_din(vram_din), .vram_be(vram_be), .vram_wbusy(vram_wbusy),
+    .rom0_we(rom0_we), .rom0_wa(rom0_wa), .rom0_wd(rom0_wd),
+    .px_i(px_i), .px_o(px_o), .pc_i(pc_i), .pc_o(pc_o)
+);
+wire        cpu_rst = reset || (isp && pl_busy);
+
 wire [7:0] p1  = in_ports[7:0];
 wire [7:0] p2  = in_ports[15:8];
 wire [7:0] p3  = in_ports[23:16];
@@ -144,7 +189,8 @@ wire       vb  = vid_o.scan >= 9'd248 || vid_o.scan < 9'd8;
 logic [15:0] din;
 always_comb begin
     din = 16'd0;
-    if (cs_rom)      din = prg_q;
+    if (pl_sel)      din = pl_din;
+    else if (cs_rom) din = prg_q;
     else if (cs_wrk) din = {pr_o[0].a_q, pr_o[1].a_q};
     else if (cs_map) din = {pr_o[4].a_q, pr_o[5].a_q};
     else if (cs_txt) din = {8'd0, pr_o[7].a_q};
@@ -166,16 +212,16 @@ always_comb begin
         default: ;
     endcase
 end
-assign prg_rd = mem && m68k_0_o.rw && cs_rom;
+assign prg_rd = mem && m68k_0_o.rw && cs_rom && !isp;
 assign prg_a  = {1'b0, a[18:1]};
 wire [2:0] level = isw ? (irq_v ? 3'd3 : irq_r ? 3'd2 : 3'd0) : irq_v ? 3'd6 : irq_r ? 3'd5 : 3'd0;
 assign m68k_0_i.d       = {16'd0, din};
-assign m68k_0_i.dtack_n = !(mem && (!prg_rd || prg_ok));
+assign m68k_0_i.dtack_n = !(mem && (pl_sel ? pl_ok : !prg_rd || prg_ok));
 assign m68k_0_i.dsack_n = 2'b11;
 assign m68k_0_i.sterm_n = 1'b1;
 assign m68k_0_i.berr_n  = 1'b1;
-assign m68k_0_i.halt_n  = !reset;
-assign m68k_0_i.reset_n = !reset;
+assign m68k_0_i.halt_n  = !cpu_rst;
+assign m68k_0_i.reset_n = !cpu_rst;
 assign m68k_0_i.vpa_n   = !iack;
 assign m68k_0_i.avec_n  = 1'b1;
 assign m68k_0_i.cdis_n  = 1'b1;
@@ -190,6 +236,11 @@ always_comb begin
     vid_i          = '0;
     vid_i.wf       = isw;
     vid_i.text     = isw;
+    vid_i.plus     = isp;
+    vid_i.pbg      = isp && pl_bg;
+    vid_i.wide     = isp && pl_wide && wide_en;
+    vid_i.crop     = isp && pl_wide && !wide_en;
+    vid_i.front    = isp && pri == 8'h7C ? pl_front : 16'd0;
     vid_i.big      = isw;
     vid_i.rgb555   = is3 || variant == 8'd4;
     vid_i.flip     = flip ^ crt_flip;
@@ -218,14 +269,19 @@ logic  [7:0] snd_d;
 logic        snd_we;
 tk_sound snd
 (
-    .clk(clk), .reset(reset), .ce_fm(ce_fm), .ce_oki(ce_oki),
+    .clk(clk), .reset(reset), .ce_fm(ce_fm && !(isp && pl_busy)), .ce_oki(ce_oki),      // Plus: the Z80 waits for its program patch
+    .plus(isp), .zpg_en(zpg_en), .zpg_a(zpg_a), .zpg_q(zpg_q), .zpg_ok(zpg_ok), .oki_bank(oki_bank), .ext(vox_s),
     .low_map(isc), .mono(isw), .a17_inv(a17_inv), .fm_vol(isw ? 8'd85 : isc ? 8'd154 : 8'd64), .oki_vol(isw ? 8'd169 : isc ? 8'd102 : 8'd192),
     .cmd_wr(cmd_wr), .cmd(cmd),
     .z80_i(z80_0_i), .z80_o(z80_0_o), .ym_i(ym2151_0_i), .ym_o(ym2151_0_o), .oki_i(okim6295_0_i), .oki_o(okim6295_0_o),
-    .rom_a(rom0_a), .rom_d(rom0_d), .byte_en(byte_en), .byte_addr(byte_addr), .byte_q(byte_q), .byte_rdy(byte_rdy),
+    .rom_a(rom0_a), .rom_d(rom0_d), .byte_en(byte_en), .byte_addr(snd_byte_addr), .byte_q(byte_q), .byte_rdy(byte_rdy),
     .ram_a(snd_a), .ram_d(snd_d), .ram_we(snd_we), .ram_q(pr_o[11].a_q),
     .audio_l(audio_l), .audio_r(audio_r)
 );
+
+// ADPCM banks 0 / 1 = the board's own ROM; Plus banks 2-15 = the plusoki image
+assign byte_addr = isp && oki_bank[3:1] != 3'd0 ? tk_pkg::POKI + {7'd0, oki_bank - 4'd2, snd_byte_addr[17:0]}
+                                                : tk_pkg::IDX0 + {4'd0, snd_byte_addr};
 
 always_comb begin
     pr_i = '0;

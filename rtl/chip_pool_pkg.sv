@@ -3068,4 +3068,67 @@ typedef struct packed {
     logic [15:0] ram_d;
 } toaplan_dsp_o_t;
 
+// Konami 005289 (rtl/rodimus/k005289, ours): two-channel address generator for waveform PROMs. Pins from the Nemesis schematic
+// (8A). PROMs, volume switches and mix = board. ce = chip clock, 3.579545 MHz; ld1 / ld2 latch a, tg1 / tg2 load the period from
+// the latch (one clk each); one step lasts 0x1000 - a chip clocks
+typedef struct packed {
+    logic        rst;
+    logic        ce;
+    logic        ld1;
+    logic        ld2;
+    logic        tg1;
+    logic        tg2;
+    logic [11:0] a;
+} k005289_i_t;
+typedef struct packed {
+    logic  [4:0] q1;                    // PROM address A4-A0, channel 1
+    logic  [4:0] q2;                    // channel 2
+} k005289_o_t;
+
+// Konami 007232 two-voice PCM (rtl/rodimus/k007232, ours): raw 7-bit codes; volume latch (slev), ladders, mix and banks = board.
+// ce = chip clock, 3.579545 MHz. The chip has no read / write pin: acc = one clk per CPU access, rd = it is a read (5 / 11 start a
+// voice either way). a = register number (Salamander inverts A0 into the pin: do not invert again). rom_req is held with rom_ch /
+// rom_addr until rom_ack (one clk, rom_data with it). limit = sample ROM bytes, 18'h20000 = 128 KB; bank_chg = one clk when the
+// board changes that voice's bank; fdiv = the frequency divider bits, not acted on
+typedef struct packed {
+    logic        rst;
+    logic        ce;
+    logic        acc;
+    logic        rd;
+    logic  [3:0] a;
+    logic  [7:0] din;
+    logic [17:0] limit;
+    logic        rom_ack;
+    logic  [7:0] rom_data;
+    logic  [1:0] bank_chg;
+} k007232_i_t;
+typedef struct packed {
+    logic        rom_req;
+    logic        rom_ch;
+    logic [16:0] rom_addr;
+    logic  [6:0] asd;                   // voice 0 code, 0x40 when stopped
+    logic  [6:0] bsd;                   // voice 1
+    logic  [1:0] playing;
+    logic        slev;                  // one clk: register 12 written
+    logic  [7:0] slev_d;
+    logic  [3:0] fdiv;
+} k007232_o_t;
+
+// Konami 051649 SCC five-channel wavetable (rtl/rodimus/k051649, ours; K052539 stays an instance parameter). ce = chip clock,
+// 3.579545 MHz, at least 9 clk apart. wr / rd = one clk per CPU access, never both, the next one at least 11 clk later; a = A7-A0 of
+// the chip window; open_bus = value of an undriven CPU bus, taken on rd. dout changes at most 11 clk after rd. Mix level = board
+typedef struct packed {
+    logic        rst;
+    logic        ce;
+    logic        wr;
+    logic        rd;
+    logic  [7:0] a;
+    logic  [7:0] din;
+    logic  [7:0] open_bus;
+} k051649_i_t;
+typedef struct packed {
+    logic  [7:0] dout;
+    logic [10:0] snd;                   // signed, -600 to 595
+} k051649_o_t;
+
 endpackage

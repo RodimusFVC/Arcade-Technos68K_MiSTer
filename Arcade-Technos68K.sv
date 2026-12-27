@@ -138,14 +138,7 @@ localparam CONF_STR = {
 	"P1OGI,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
 	"-;",
 	"H1P2,Game Options;",
-	"H3P2-,Artwork (MAME layout views);",
-	"H3P2O[52:49],View,Off,View 1,View 2,View 3,View 4,View 5,View 6,View 7,View 8,View 9,View 10,View 11,View 12,View 13,View 14,View 15;",
-	"H3P2O[53],Backdrop,On,Off;",
-	"H3P2O[54],Overlay,On,Off;",
-	"H3P2O[55],Bezel,On,Off;",
-	"H3P2O[58],Control Panel,On,Off;",
-	"H3P2O[56],Side Art,On,Off;",
-	"H3P2O[57],Zoom to Screen,Off,On;",
+	"H1P2O[49],Heroes Camera,Wide 384x288,Original 320x240;",
 	"H1-;",
 	"P3,Pause Options;",
 	"P3OJ,Pause when OSD is open,On,Off;",
@@ -175,7 +168,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 
 	.buttons(buttons),
 	.status(status),
-	.status_menumask({game_vert, ~game_vert, ~art_avail, 1'b1, ~art_avail, direct_video}),
+	.status_menumask({game_vert, ~game_vert, ~art_avail, 1'b1, game_var != 8'd11, direct_video}),     // Game Options: WrestleFest Plus only
 
 	.ioctl_download(ioctl_download),
 	.ioctl_upload(ioctl_upload),
@@ -369,23 +362,41 @@ wire [63:0] art_din;
 wire        art_rd, art_we, art_clk;
 wire        art_busy, art_dout_ready;
 wire [63:0] art_dout;
-artwork #(.IDX(8'd5)) artwork
-(
-	.clk(CLK_SYS),
-	.sel(status[52:49]), .layer_off({status[58], status[55:53]}), .side_off(status[56]), .zoom(status[57]),
-	.crt_flip(status[22]), .hdmi_flip(1'b0), .turn(status[12]), .avail(art_avail),
-	.hdmi_w(HDMI_WIDTH), .hdmi_h(HDMI_HEIGHT),
-	.ioctl_download(ioctl_download), .ioctl_index(ioctl_index), .ioctl_wr(ioctl_wr),
-	.ioctl_addr(ioctl_addr27), .ioctl_dout(ioctl_dout), .ioctl_wait(art_wait),
-	.ce_pix(ce_pix),
-	.hs_in(bd_hs), .vs_in(bd_vs), .hblank_in(bd_hbl), .vblank_in(bd_vbl), .rgb_in({bd_r, bd_g, bd_b}),
-	.hs_out(hs), .vs_out(vs), .hblank_out(hblank), .vblank_out(vblank), .rgb_out({r, g, b}),
-	.running(art_run), .ddr_owner(art_ddr), .canvas_w(art_cw), .canvas_h(art_ch),
-	.fb_base(art_fb_base), .fb_vbl(FB_VBL),
-	.DDRAM_CLK(art_clk), .DDRAM_BUSY(art_busy), .DDRAM_BURSTCNT(art_burstcnt), .DDRAM_ADDR(art_addr),
-	.DDRAM_DOUT(art_dout), .DDRAM_DOUT_READY(art_dout_ready), .DDRAM_RD(art_rd),
-	.DDRAM_DIN(art_din), .DDRAM_BE(art_be), .DDRAM_WE(art_we)
-);
+// The artwork module is out of this core: its block RAM is WrestleFest Plus's. The grid artwork module goes here.
+// The old instance, to restore it:
+// artwork #(.IDX(8'd5)) artwork
+// (
+// 	.clk(CLK_SYS),
+// 	.sel(status[52:49]), .layer_off({status[58], status[55:53]}), .side_off(status[56]), .zoom(status[57]),
+// 	.crt_flip(status[22]), .hdmi_flip(1'b0), .turn(status[12]), .avail(art_avail),
+// 	.hdmi_w(HDMI_WIDTH), .hdmi_h(HDMI_HEIGHT),
+// 	.ioctl_download(ioctl_download), .ioctl_index(ioctl_index), .ioctl_wr(ioctl_wr),
+// 	.ioctl_addr(ioctl_addr27), .ioctl_dout(ioctl_dout), .ioctl_wait(art_wait),
+// 	.ce_pix(ce_pix),
+// 	.hs_in(bd_hs), .vs_in(bd_vs), .hblank_in(bd_hbl), .vblank_in(bd_vbl), .rgb_in({bd_r, bd_g, bd_b}),
+// 	.hs_out(hs), .vs_out(vs), .hblank_out(hblank), .vblank_out(vblank), .rgb_out({r, g, b}),
+// 	.running(art_run), .ddr_owner(art_ddr), .canvas_w(art_cw), .canvas_h(art_ch),
+// 	.fb_base(art_fb_base), .fb_vbl(FB_VBL),
+// 	.DDRAM_CLK(art_clk), .DDRAM_BUSY(art_busy), .DDRAM_BURSTCNT(art_burstcnt), .DDRAM_ADDR(art_addr),
+// 	.DDRAM_DOUT(art_dout), .DDRAM_DOUT_READY(art_dout_ready), .DDRAM_RD(art_rd),
+// 	.DDRAM_DIN(art_din), .DDRAM_BE(art_be), .DDRAM_WE(art_we)
+// );
+assign art_avail    = 1'b0;
+assign art_wait     = 1'b0;
+assign art_run      = 1'b0;
+assign art_ddr      = 1'b0;
+assign art_cw       = 12'd0;
+assign art_ch       = 12'd0;
+assign art_fb_base  = 32'd0;
+assign art_burstcnt = 8'd1;
+assign art_be       = 8'd0;
+assign art_addr     = 29'd0;
+assign art_din      = 64'd0;
+assign art_rd       = 1'b0;
+assign art_we       = 1'b0;
+assign art_clk      = CLK_SYS;
+assign {hs, vs, hblank, vblank} = {bd_hs, bd_vs, bd_hbl, bd_vbl};
+assign {r, g, b}    = {bd_r, bd_g, bd_b};
 assign art_fb = art_run & ~direct_video;
 
 wire rotate_ccw = ~game_flags[7];
@@ -421,11 +432,11 @@ assign FB_STRIDE = art_fb ? 14'd8192  : sr_fb_stride;
 localparam bit ROM_DDR  = 1'b1;
 localparam int ROW_INFL = 8;
 wire        ddr_row_req, ddr_row_rdy, ddr_byte_en, ddr_byte_rdy;
-wire [24:0] ddr_row_addr, ddr_byte_addr;
+wire [28:0] ddr_row_addr, ddr_byte_addr;
 wire [63:0] ddr_row_q;
 wire  [7:0] ddr_byte_q;
 wire        ddr_ram_we, ddr_ram_wbusy;
-wire [24:0] ddr_ram_addr;
+wire [28:0] ddr_ram_addr;
 wire [63:0] ddr_ram_din;
 wire  [7:0] ddr_ram_be;
 assign DDRAM_CLK = CLK_SYS;
@@ -434,7 +445,8 @@ generate if (ROM_DDR) begin : g_rom_ddr
 	wire [28:0] g_addr;
 	wire [63:0] g_din, g_dout;
 	wire  [7:0] g_be;
-	ddr_rom #(.ROW_INFL(ROW_INFL), .RAM_WR(1'b1)) ddr_rom
+	// the DDR3 image starts at 0x28000000 (WrestleFest Plus files, tk_pkg offsets); the index-0 download stays at 0x3C000000
+	ddr_rom #(.BASE_W(29'h05000000), .DL_BASE_W(29'h07800000), .AW(29), .ROW_INFL(ROW_INFL), .RAM_WR(1'b1)) ddr_rom
 	(
 		.clk(CLK_SYS),
 		.ioctl_download(ioctl_download),
@@ -503,6 +515,7 @@ technos68k_dispatcher board
 	.variant(game_var),
 	.core_byte(core_byte),
 	.game_flags2(game_flags2),
+	.wide_en(~status[49]),
 	.ce_pix(ce_pix),
 
 	.in_ports(in_ports),

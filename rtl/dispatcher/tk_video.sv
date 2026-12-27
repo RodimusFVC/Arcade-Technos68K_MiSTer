@@ -14,7 +14,7 @@ module tk_video
     output logic        ce_pix,
 
     output logic  [1:0]       rr_req,
-    output logic  [1:0][24:0] rr_addr,
+    output logic  [1:0][28:0] rr_addr,
     input  logic  [1:0]       rr_gnt,
     input  logic  [1:0]       rr_rdy,
     input  logic [63:0]       rr_q,
@@ -37,6 +37,10 @@ module tk_video
     output logic [15:0] lw_d,
     output logic        lw_we, lr_we,
     input  logic [15:0] lr_q,
+    output logic [10:0] txe_a,
+    input  logic [15:0] txe_q,
+    output logic  [8:0] spe_a,
+    input  logic [15:0] spe_q,
     output logic [13:0] pal_a,
     input  logic [15:0] pal_q,
 
@@ -48,20 +52,21 @@ module tk_video
 logic [3:0] pph;
 logic [8:0] hc, scan, dl;
 logic       start, start_q, bank;
-wire        dot       = pph == 4'd6;
-wire        line_tick = dot && hc == 9'd447;
+tk_pkg::vid_i_t vl;
+wire        wd        = vl.wide;
+wire        dot       = pph == (wd ? 4'd5 : 4'd6);
+wire        line_tick = dot && hc >= (wd ? 9'd455 : 9'd447);
 assign ce_pix = dot;
 assign o.scan       = scan;
 assign o.line_start = start;
 
-tk_pkg::vid_i_t vl;
 always_ff @(posedge clk) begin
     start   <= line_tick;
     start_q <= start;
     pph     <= dot ? 4'd0 : pph + 4'd1;
-    if (dot) hc <= hc == 9'd447 ? 9'd0 : hc + 9'd1;
+    if (dot) hc <= line_tick ? 9'd0 : hc + 9'd1;
     if (line_tick) begin
-        scan <= scan == 9'd271 ? 9'd0 : scan + 9'd1;
+        scan <= scan >= (wd ? 9'd311 : 9'd271) ? 9'd0 : scan + 9'd1;
         dl   <= scan;
         bank <= !bank;
     end
@@ -77,7 +82,8 @@ always_ff @(posedge clk) begin
         vl      <= '0;
     end
 end
-wire [7:0] line = scan[7:0] ^ {8{vl.flip}};
+wire [8:0] lraw = wd ? (vl.flip ? 9'd303 - scan : scan) : {1'b0, scan[7:0] ^ {8{vl.flip}}};
+wire [8:0] line = vl.crop ? lraw + 9'd24 : lraw;
 
 logic [12:0] cp;
 logic        cp_v;
@@ -104,7 +110,7 @@ tk_tiles tiles
 (
     .clk(clk), .reset(reset), .v(vl), .start(start_q), .line(line), .bank(bank), .late(late[0]),
     .rr_req(rr_req[0]), .rr_addr(rr_addr[0]), .rr_gnt(rr_gnt[0]), .rr_rdy(rr_rdy[0]), .rr_q(rr_q),
-    .map_a(map_a), .map_q(map_q), .txt_a(txt_a), .txt_q(txt_q),
+    .map_a(map_a), .map_q(map_q), .txt_a(txt_a), .txt_q(txt_q), .txe_a(txe_a), .txe_q(txe_q),
     .ca_a(ca_a), .ca_d(ca_d), .ca_we(ca_we), .ca_q(ca_q), .cb_a(cb_a), .cb_q(cb_q),
     .lw_a(tw_a), .lw_d(tw_d), .lw_we(tw_we)
 );
@@ -112,14 +118,15 @@ tk_sprites spr
 (
     .clk(clk), .reset(reset), .v(vl), .start(start_q), .line(line), .bank(bank), .late(late[1]),
     .rr_req(rr_req[1]), .rr_addr(rr_addr[1]), .rr_gnt(rr_gnt[1]), .rr_rdy(rr_rdy[1]), .rr_q(rr_q),
-    .la(buf_ra), .lq(buf_q),
+    .la(buf_ra), .lq(buf_q), .spe_a(spe_a), .spe_q(spe_q),
     .lw_a(sw_a), .lw_d(sw_d), .lw_we(sw_we), .lw_busy(tw_we)
 );
 assign lw_a  = tw_we ? {1'b0, tw_a} : {1'b1, sw_a};
 assign lw_d  = tw_we ? tw_d : sw_d;
 assign lw_we = tw_we || sw_we;
 
-wire  [8:0] dx = vl.flip ? 9'd319 - hc : hc;
+wire  [8:0] xlim = wd ? 9'd384 : 9'd320;
+wire  [8:0] dx = vl.flip ? xlim - 9'd1 - hc : hc;
 logic [15:0] tl, sl;
 logic  [7:0] cr, cg, cb;
 logic  [7:0] rt, gt;
@@ -129,7 +136,7 @@ wire         sp_on = sl[15] && !(sl[14] && tl[14]);
 wire   [4:0] r5 = pal_q[4:0], g5 = pal_q[9:5], b5 = pal_q[14:10];
 wire   [8:0] gain = {1'b0, vl.brt} + {8'd0, vl.brt[7]};
 assign lr_a  = {pph != 4'd0, !bank, dx};
-assign lr_we = pph == 4'd2 && hc < 9'd320;
+assign lr_we = pph == 4'd2 && hc < xlim;
 always_ff @(posedge clk) begin
     case (pph)
         4'd0: begin rt <= mul[15:8]; mul <= {8'd0, cg} * {7'd0, gain}; end
@@ -145,12 +152,13 @@ always_ff @(posedge clk) begin
             vs     <= vs1;
         end
         4'd3: begin
-            pal_a <= tl[15] || !sp_on ? tl[13:0] : vl.sf ? {2'b01, sl[11:0]} : vl.wf ? {6'b000100, sl[7:0]} : {6'd0, sl[7:0]};
+            pal_a <= tl[15] || !sp_on ? tl[13:0] : vl.sf ? {2'b01, sl[11:0]} : sl[12] ? {2'b10, sl[11:0]} : vl.wf ? {6'b000100, sl[7:0]} : {6'd0, sl[7:0]};
         end
         4'd5: begin
             cr <= vl.rgb555 ? {r5, r5[4:2]} : {2{pal_q[3:0]}};
             cg <= vl.rgb555 ? {g5, g5[4:2]} : {2{pal_q[7:4]}};
             cb <= vl.rgb555 ? {b5, b5[4:2]} : {2{pal_q[11:8]}};
+            if (wd) mul <= {8'd0, vl.rgb555 ? {r5, r5[4:2]} : {2{pal_q[3:0]}}} * {7'd0, gain};     // six phases a dot: no phase 6
         end
         4'd6: mul <= {8'd0, cr} * {7'd0, gain};
         default: ;
@@ -161,11 +169,11 @@ always_ff @(posedge clk) begin
     end
 end
 
-wire [8:0] hs_at = 9'd364 + {{5{h_adj[3]}}, h_adj};
-wire [8:0] vs_at = 9'd260 + {{5{v_adj[3]}}, v_adj};
+wire [8:0] hs_at = (wd ? 9'd400 : 9'd364) + {{5{h_adj[3]}}, h_adj};
+wire [8:0] vs_at = (wd ? 9'd300 : 9'd260) + {{5{v_adj[3]}}, v_adj};
 always_ff @(posedge clk) if (pph == 4'd5) begin
-    hb1 <= hc >= 9'd320;
-    vb1 <= dl < 9'd8 || dl >= 9'd248;
+    hb1 <= hc >= xlim;
+    vb1 <= dl < 9'd8 || dl >= (wd ? 9'd296 : 9'd248);
     hs1 <= hc >= hs_at && hc < hs_at + 9'd33;
     if (hc == hs_at) vs1 <= dl >= vs_at && dl < vs_at + 9'd3;
 end
