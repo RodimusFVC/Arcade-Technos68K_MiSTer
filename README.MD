@@ -34,7 +34,7 @@ This core targets MiSTer FPGA and aims for accurate gameplay behavior, video tim
 
 ## Games
 
-7 games, plus 26 other versions in `_alternatives`:
+7 games, plus 27 other versions in `_alternatives`:
 
 | Game | Year | Genre | MAME set | Other versions (`_alternatives`) |
 |------|------|-------|----------|----------------------------------|
@@ -44,7 +44,47 @@ This core targets MiSTer FPGA and aims for accurate gameplay behavior, video tim
 | Shadow Force | 1993 | Fighter | `shadfrce` | Shadow Force (US, Version 2), Shadow Force - Henshin Ninja (Japan, Version 2) |
 | The Combatribes | 1990 | Beat 'em Up | `ctribe` | The Combatribes (Bootleg Set 1), The Combatribes (Bootleg Set 2), The Combatribes (Japan, Rev 2), The Combatribes (US, Rev 1), The Combatribes (US, Rev 2, Set 2) |
 | WWF Superstars | 1989 | Wrestling | `wwfsstar` | WWF Superstars (Bootleg With 2xYM2203), WWF Superstars (Bootleg), WWF Superstars (Canada), WWF Superstars (Japan), WWF Superstars (US Revision 4), WWF Superstars (US Revision 6), WWF Superstars (US Revision 7) |
-| WWF WrestleFest | 1991 | Wrestling | `wwfwfest` | WWF WrestleFest (Japan), WWF WrestleFest (Korea), WWF WrestleFest (US Bootleg), WWF WrestleFest (US), WWF WrestleFest (US, Rev 2) |
+| WWF WrestleFest | 1991 | Wrestling | `wwfwfest` | WWF WrestleFest (Japan), WWF WrestleFest (Korea), WWF WrestleFest (US Bootleg), WWF WrestleFest (US), WWF WrestleFest (US, Rev 2), WWF WrestleFest Plus |
+
+### WWF WrestleFest Plus
+
+**WWF WrestleFest Plus** is HeyBotcha's fan-made expansion of WrestleFest, and it is an astonishing piece of work: a much
+bigger roster, Royal Rumble, Singles, WWF and Intercontinental title runs, The Circuit, Manager Mode with ringside
+managers, new announcer calls and music, and a complete beat 'em up, Main Event Heroes, with seven street levels. All of
+the credit for the game belongs to HeyBotcha. This core only gives it hardware to run on: it runs here as its own set,
+`wwfwfestp`, next to the original game.
+
+The patch is free, and it is not included here. Get **WWF WrestleFest Plus, patch v2.1** from HeyBotcha, and have your own
+`wwfwfest.zip` (the World set) ready.
+
+**1. Run HeyBotcha's installer** (Windows 10 or 11), exactly as the patch's own `README.txt` says:
+
+1. Extract the whole patch zip into a new folder.
+2. Put your own `wwfwfest.zip` in that folder, next to `INSTALL.bat`.
+3. Double-click `INSTALL.bat` and wait for "DONE!". Your `wwfwfest.zip` is only read, never changed.
+
+**2. Make `wwfwfestp.zip` from what it built.** The installer leaves a folder `roms\wwfwfestp` with nine files in it:
+
+| File | What it is |
+|------|------------|
+| `31j10.ic73` | the patched sound sample ROM |
+| `plusprg.bin`, `plusdat.bin` | the new program and its data |
+| `plusspr.bin`, `plusbg.bin`, `plusfg.bin` | the new sprites, street backgrounds and text tiles |
+| `plussnd.bin`, `plusoki.bin`, `plusvox.bin` | the new music, samples and announcer voices |
+
+Zip those nine files, the files themselves and not the folder, into **`wwfwfestp.zip`**. (The other folder the installer
+makes, `roms\wwfwfest`, is only a copy of your original set and is not needed.)
+
+**3. Put it on the MiSTer.** Copy `wwfwfestp.zip` to `/games/mame`, next to `wwfwfest.zip`. Both must be there: the Plus
+set takes everything else from the original. Then launch **WWF WrestleFest Plus** from `_Arcade/_alternatives/_WWF WrestleFest`.
+
+Good to know:
+
+- It is a large set (about 300 MB), so it takes longer to load than the other games.
+- Main Event Heroes uses a wider picture, 384x288. The OSD option **Game Options > Heroes Camera** picks it (*Wide 384x288*,
+  the default) or the middle of the same picture at the board's own 320x240 (*Original 320x240*). The wide picture has a
+  17.9 kHz line rate: on a 15 kHz CRT use *Original 320x240*.
+- The core is made for patch v2.1. A later release of the patch may need an updated `.mra`.
 
 ---
 
@@ -71,6 +111,7 @@ Players 3 and 4 (WrestleFest, Double Dragon 3, The Combatribes) use Start on the
 - Arcade-accurate CPU timing
 - High score saving support
 - Flip Screen option: the whole picture turned 180° in the core (HDMI and analog)
+- WWF WrestleFest Plus (fan expansion) supported, with its wide camera
 - MiSTer-compatible .mra provided
 - Verified ROM definitions with checksums
 
@@ -118,4 +159,5 @@ Do not request ROM files in issues or discussions.
 ## Credits
 
 FPGA core development: RodimusFVC  
-Original arcade games © Technos Japan (Agress © Palco)
+Original arcade games © Technos Japan (Agress © Palco)  
+WWF WrestleFest Plus © HeyBotcha, a free fan-made expansion. Not affiliated with or endorsed by Technos, WWE or the wrestlers.
